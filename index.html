@@ -195,7 +195,7 @@ function streak(){const a=new Set(ld('rb.d')||[]);let n=0;while(a.has(day(new Da
 $('#done').onclick=()=>{const a=new Set(ld('rb.d')||[]);a.add(day(new Date()));sv('rb.d',[...a]);streak()};
 const NCP='o8sqmz7fug',PROXY='https://naver-search.fare1451.workers.dev';let map,mk=[],ready;
 function loadMap(){return ready||(ready=new Promise((ok,no)=>{window.navermap_authFailure=()=>no();const s=document.createElement('script');s.src=`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${NCP}&submodules=geocoder`;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))}
-async function useAt(lat,lng){try{await loadMap()}catch{ready=null;return msg('지도를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.')}
+async function useAt(lat,lng){try{await loadMap()}catch{ready=null;msg('지도를 불러오지 못했어요. 지도 서비스에 이 사이트 주소가 등록되지 않았을 수 있어요. 잠시 후 다시 시도해 주세요.');return false}
  $('#map').hidden=false;const c=new naver.maps.LatLng(lat,lng);if(!map){map=new naver.maps.Map('map',{center:c,zoom:15});naver.maps.Event.addListener(map,'click',e=>useAt(e.coord.y,e.coord.x))}else map.setCenter(c);
  mk.forEach(m=>m.setMap(null));mk=[new naver.maps.Marker({position:c,map})];
  naver.maps.Service.reverseGeocode({coords:c,orders:'legalcode,admcode'},(st,r)=>{const g=st===200&&r.v2&&r.v2.results&&r.v2.results[0],n=g?g.region.area2.name+' '+g.region.area3.name:'선택한 위치';$('#place').textContent='📍 '+n;places(n)})}
@@ -208,6 +208,6 @@ async function places(n){$('#plist').innerHTML='';let any=false;
  if(!any)msg('주변 러닝 장소를 찾지 못했어요. 다른 위치를 골라 보세요.')}
 $('#loc').onclick=()=>{msg('');if(!navigator.geolocation)return msg('이 기기에서는 현재 위치를 쓸 수 없어요. 지도에서 직접 골라 주세요.');
  navigator.geolocation.getCurrentPosition(p=>useAt(p.coords.latitude,p.coords.longitude),()=>msg('위치 권한이 없어요. "지도에서 고르기"로 직접 선택할 수 있어요.'),{maximumAge:0,timeout:10000})};
-$('#pick').onclick=()=>useAt(37.5665,126.978).then(()=>msg('지도를 눌러 달릴 곳을 골라 주세요.'));
+$('#pick').onclick=()=>useAt(37.5665,126.978).then(ok=>{if(ok!==false)msg('지도를 눌러 달릴 곳을 골라 주세요.')});
 draw();streak();
 </script></body></html>
