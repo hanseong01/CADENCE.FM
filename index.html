@@ -1,88 +1,245 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#0E0F1A">
+<script>/* 화면 테마: 저장값(auto·light·dark) 먼저 적용해서 깜빡임 없게 */(function(){let t="auto";try{t=JSON.parse(localStorage.getItem("rb.th"))||"auto"}catch(e){}const l=t==="light"||(t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.dataset.theme=l?"light":"dark"})()</script>
 <title>CADENCE.FM — 러닝 페이스 맞춤 음악</title>
+<!-- UI: C안 '플레이어 중심'(2026-12-07). 기능·추천 규칙·동의 흐름은 이전 화면과 같고 배치·디자인만 바뀜. 이전 화면: _backup_v2_1207/index.html -->
 <style>
-:root{--bg:#f2efe8;--card:#faf8f3;--ink:#22292d;--sub:#4f5a60;--acc:#4a7400;--on:#fff;--line:#d9d4c7;--accbg:rgba(74,116,0,.12);--warn:#f3e3b8;--wi:#4d3500;--sans:system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;--beat:.8s}
-@media(prefers-color-scheme:dark){:root{--bg:#14171a;--card:#1d2226;--ink:#e3e7e9;--sub:#a3adb2;--acc:#b5d94c;--on:#16200a;--line:#2e363b;--accbg:rgba(181,217,76,.13);--warn:#3b3220;--wi:#f0e0b0}}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);padding-bottom:172px}
-main,.hd{max-width:520px;margin:0 auto;padding:0 16px}header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{margin:0;font-size:21px;font-weight:900;letter-spacing:-.02em}h1 span{color:var(--acc)}
-button,.btn{font:inherit;color:var(--ink);cursor:pointer}.guide{min-height:44px;padding:0 14px;border-radius:999px;background:transparent;border:1.5px solid var(--line);font-size:14px;font-weight:600}
-.safe{margin:12px 0;padding:12px 14px;border-radius:14px;background:var(--warn);color:var(--wi);border:1px solid var(--line);font-size:15px;font-weight:600}
-#msg{display:none;margin:12px 0;padding:12px 14px;border-radius:14px;background:var(--warn);color:var(--wi);font-size:15px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}h2{margin:0 0 12px;font-size:17px;display:flex;gap:8px;align-items:center}
-.n{font:800 12px var(--mono);background:var(--acc);color:var(--on);padding:2px 7px;border-radius:6px}.hint{color:var(--sub);font-size:14px;margin:8px 0 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mc{text-align:left;background:transparent;border:1.5px solid var(--line);border-radius:14px;padding:12px;min-height:64px;display:flex;flex-direction:column;gap:2px}
-.mc b{font-size:15px}.mc small{font:13px var(--mono);color:var(--sub)}.mc[aria-pressed=true],.chip[aria-pressed=true],.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--accbg);color:var(--ink)}.mc[aria-pressed=true] b{color:var(--acc)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:transparent;border:1.5px solid var(--line);border-radius:12px;min-height:48px;padding:0 16px;font-size:15px;font-weight:600}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:4px}.seg button{min-height:46px;border:1.5px solid transparent;border-radius:9px;background:transparent;font-size:15px;font-weight:600}
-.step{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:6px;margin-top:10px}.step button{width:52px;height:52px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:22px}.step b{font:800 24px var(--mono)}
-.eq{display:inline-flex;align-items:flex-end;gap:3px;height:20px}.eq i{width:4px;height:40%;background:var(--acc);border-radius:2px}
+:root{--bg:#0E0F1A;--card:#171A2B;--card2:#20243A;--ink:#F3F4FF;--sub:#A3A9CC;--acc:#B8FF5C;--acc2:#FF6F91;--on:#0E0F1A;--line:#2B3050;--accbg:rgba(184,255,92,.13);--warn:#2A2440;--wi:#FFD9A8;--sans:-apple-system,system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;--beat:.8s;--nav:64px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);padding-bottom:calc(var(--nav) + 24px + env(safe-area-inset-bottom,0px))}
+a{color:var(--acc)}
+main,.hd{max-width:560px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:30;background:rgba(14,15,26,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:19px;font-weight:900;letter-spacing:-.02em}h1 span{color:var(--acc)}
+button,.btn{font:inherit;color:var(--ink);cursor:pointer}
+.guide{min-height:38px;padding:0 14px;border-radius:999px;background:var(--card2);border:0;font-size:13px;font-weight:800;color:var(--ink)}
+.safe{margin:8px 0;padding:9px 12px;border-radius:12px;background:var(--warn);color:var(--wi);font-size:13px;font-weight:600}
+#msg{display:none;margin:10px 0;padding:12px 14px;border-radius:14px;background:#3a2233;color:#FFD3DE;font-size:15px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
+h2{margin:0 0 10px;font-size:17px;display:flex;gap:8px;align-items:center}
+.n{font:800 11px var(--mono);background:var(--acc);color:var(--on);padding:2px 7px;border-radius:6px}
+.hint{color:var(--sub);font-size:13.5px;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mc{text-align:left;background:var(--card2);border:2px solid transparent;border-radius:16px;padding:12px;min-height:66px;display:flex;flex-direction:column;gap:2px}
+.mc b{font-size:16px}.mc small{font:12.5px var(--mono);color:var(--sub)}
+.mc[aria-pressed=true],.chip[aria-pressed=true],.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--accbg);color:var(--ink)}.mc[aria-pressed=true] b{color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card2);border:2px solid transparent;border-radius:12px;min-height:46px;padding:0 15px;font-size:15px;font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:14px;padding:4px;background:var(--card2)}
+.seg button{min-height:44px;border:2px solid transparent;border-radius:11px;background:transparent;font-size:14.5px;font-weight:700}
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--card2);border-radius:16px;padding:6px;margin-top:10px}
+.step button{width:52px;height:52px;border-radius:12px;border:0;background:var(--line);font-size:24px;font-weight:900}
+.step b{font:800 24px var(--mono)}
+.eq{display:inline-flex;align-items:flex-end;gap:3px;height:16px}.eq i{width:4px;height:40%;background:var(--acc);border-radius:2px}
 .eq.on i{animation:p var(--beat) ease-in-out infinite alternate}.eq.on i:nth-child(2){animation-delay:.15s}.eq.on i:nth-child(3){animation-delay:.3s}.eq.on i:nth-child(4){animation-delay:.1s}@keyframes p{to{height:100%}}
 @media(prefers-reduced-motion:reduce){.eq.on i{animation:none;height:70%}*{scroll-behavior:auto!important}}
-#map{height:240px;border-radius:14px;border:1px solid var(--line);background:var(--line);margin-top:12px}.pk{font-size:13px;display:flex;align-items:center;gap:4px;margin-bottom:6px;color:var(--sub)}.pl{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--sub)}.pl b{color:var(--ink)}
-.curve{display:flex;gap:8px;align-items:flex-end;height:90px;margin:12px 0}.curve div{flex:1;background:var(--acc);color:var(--on);border-radius:8px 8px 0 0;font:700 12px var(--mono);text-align:center;padding-top:5px;line-height:1.3}
-.sl{display:flex;justify-content:space-between;font:700 14px var(--mono);color:var(--acc);margin:16px 0 8px}
-.song{display:flex;gap:12px;align-items:center;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:14px}.song img{width:60px;height:60px;border-radius:10px;background:var(--line);flex:none}
-.t{flex:1;min-width:0}.t b,.t .a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.t .a{font-size:14px;color:var(--sub)}.bd{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.bpm{font:800 13px var(--mono);background:var(--acc);color:var(--on);padding:2px 8px;border-radius:6px}.en{font-size:13px;background:var(--accbg);padding:2px 8px;border-radius:6px}.src{font-size:13px;color:var(--sub);margin-top:4px}
-.ac{display:flex;flex-direction:column;gap:6px;flex:none}.ac button,.ac a{min-height:44px;padding:0 12px;font-size:14px;font-weight:700;border-radius:10px;border:1.5px solid var(--line);background:transparent;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.pri{background:var(--acc);color:var(--on);border:none;border-radius:14px;min-height:52px;padding:0 18px;font-size:16px;font-weight:800}.pri:disabled{opacity:.4}
-.vr{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--sub)}.vr input{flex:1;accent-color:var(--acc)}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))}.bi{max-width:488px;margin:auto}
-.cl{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--sub)}.cl input{margin-top:2px;width:20px;height:20px;accent-color:var(--acc);flex:none}
-.go{display:flex;align-items:center;gap:14px;margin-top:10px}.go .pri{flex:1}.br{display:flex;align-items:center;gap:10px;min-width:132px}.big{font:800 30px/1 var(--mono);color:var(--acc)}.big small{display:block;font:600 12px var(--sans);color:var(--sub);margin-top:3px}
-dialog{max-width:440px;width:calc(100% - 32px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px}dialog::backdrop{background:rgba(0,0,0,.6)}
-dialog h3{margin:0 0 10px;font-size:18px}dialog ul{margin:0 0 14px;padding-left:18px;color:var(--sub);font-size:15px;line-height:1.7}dialog li b{color:var(--ink)}
-.rt{display:block;width:100%;text-align:left;background:transparent;font:inherit;cursor:pointer}.rt[aria-pressed=true]{border-color:var(--acc);background:var(--accbg)}.rt small{color:var(--sub)}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:520px;margin:10px auto 0;padding:0 16px}.tabs button{min-height:44px;border:1.5px solid transparent;border-radius:10px;background:transparent;font-size:14px;font-weight:700;color:var(--sub)}.tabs button[aria-selected=true]{border-color:var(--acc);background:var(--accbg);color:var(--ink)}
-.off{display:none!important}body.nobar{padding-bottom:24px}body.nogo .go{display:none}
-#ear{display:none;position:fixed;left:12px;right:12px;top:calc(70px + env(safe-area-inset-top,0px));z-index:60;max-width:496px;margin:auto;padding:12px 14px;border-radius:14px;background:#ffd9d3;color:#5a1208;border:1px solid #e0a39a;font-size:15px;font-weight:700}
-.fi{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px}.fi input[type=number]{flex:1;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;padding:0 12px}
-footer{font-size:13px;color:var(--sub);padding:8px 0 24px;line-height:1.6}footer a{color:var(--sub)}
+/* ── 플레이어(음악 탭) ── */
+.prow{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+.pill{border:0;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:800;background:var(--card2);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.pill.acc{background:var(--acc);color:var(--on)}
+.dialw{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 0}
+.ic{width:44px;height:44px;border-radius:50%;border:0;background:var(--card2);color:var(--ink);font-size:15px;font-weight:900;flex:none;display:inline-grid;place-items:center}
+.ic.l{width:56px;height:56px;font-size:26px}.ic.xl{width:76px;height:76px;font-size:24px;background:var(--acc);color:var(--on)}
+#dial{touch-action:none;cursor:grab;display:block}
+.dsub{text-align:center;color:var(--sub);font-size:13px;margin:2px 0 8px}
+.sbar{display:flex;gap:4px;margin:6px 0}.sbar div{background:var(--card2);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;min-width:0}.sbar b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbar small{font:700 12px var(--mono);color:var(--sub)}
+.sbar div.on{background:var(--acc);color:var(--on)}.sbar div.on small{color:var(--on)}
+.np{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:12px;margin:10px 0 6px}
+.np img,.np .ph{width:84px;height:84px;border-radius:14px;flex:none;background:linear-gradient(135deg,#6b5cff,#2b1b6b);object-fit:cover}
+.npx{min-width:0;flex:1;display:flex;flex-direction:column}
+.npx small{color:var(--sub);font-size:12px;display:flex;gap:6px;align-items:center}
+.npx b{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.npx span{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npx em{font-style:normal;margin-top:4px}
+.ctrl{display:flex;justify-content:center;gap:24px;align-items:center;margin:6px 0 10px}
+.srcsw{display:flex;background:var(--card2);border-radius:14px;padding:4px}
+.srcsw button{flex:1;padding:10px 0;border-radius:11px;border:0;background:none;font-weight:800;font-size:13.5px;color:var(--sub)}
+.srcsw button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.srch{font-size:12.5px;color:var(--sub);text-align:center;margin:6px 0 0}
+.pri{background:var(--acc);color:var(--on);border:none;border-radius:16px;min-height:54px;padding:0 18px;font-size:17px;font-weight:900}.pri:disabled{opacity:.4}
+.wide{width:100%;margin-top:12px}
+.ghost{background:transparent;border:2px solid var(--line);border-radius:16px;min-height:48px;font-weight:800;color:var(--ink)}
+.drawer{display:flex;align-items:center;justify-content:space-between;width:100%;margin:12px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;text-align:left}
+.drawer b{font-size:15px}.drawer small{display:block;color:var(--sub);font-size:12.5px;font-weight:600}
+.drawer .pill{max-width:none}
+.vr{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--sub)}.vr input{flex:1;accent-color:var(--acc)}
+/* 곡 목록 */
+.curve{display:none}
+.sl{display:flex;justify-content:space-between;font:800 12.5px var(--mono);color:var(--acc);margin:16px 2px 6px}
+.song{display:flex;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+.song img{width:52px;height:52px;border-radius:12px;background:var(--card2);flex:none;object-fit:cover}
+.song.cur{background:var(--accbg);border-radius:14px;padding:10px 8px}
+.t{flex:1;min-width:0}.t b,.t .a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.t b{font-size:15px}.t .a{font-size:13px;color:var(--sub)}
+.bd{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.bpm{font:800 12px var(--mono);background:var(--accbg);color:var(--acc);padding:2px 7px;border-radius:6px}
+.src{font-size:11.5px;color:var(--sub);margin-top:3px}.src a{color:var(--sub)}
+.ac{display:flex;flex-direction:column;gap:6px;flex:none;align-items:flex-end}
+.ac button{width:44px;height:44px;border-radius:50%;border:0;background:var(--card2);font-size:0;color:transparent;position:relative}
+.ac button::after{content:"▶";font-size:15px;color:var(--ink);position:absolute;inset:0;display:grid;place-items:center}
+.ac button:disabled::after{content:"–";color:var(--sub)}
+.ac a{font-size:11.5px;color:var(--sub);text-decoration:none;font-weight:700}
+.ac .pk{margin:0;font-size:12px;gap:4px}
+.pk{font-size:13px;display:flex;align-items:flex-start;gap:6px;margin-bottom:6px;color:var(--sub)}.pk input{accent-color:var(--acc);width:18px;height:18px;flex:none;margin:1px 0 0}
+/* 코스 */
+#map{height:260px;border-radius:18px;border:1px solid var(--line);background:var(--card2);margin-top:12px;overflow:hidden}
+.pl{margin-top:8px;padding:12px 14px;border:0;border-radius:14px;font-size:14px;color:var(--sub);background:var(--card2)}.pl b{color:var(--ink)}
+.rt{display:block;width:100%;text-align:left;border:2px solid transparent;font:inherit;cursor:pointer}.rt[aria-pressed=true]{border-color:var(--acc);background:var(--accbg)}.rt small{color:var(--sub)}
+.nav{margin:10px 0;padding:14px 16px;border-radius:16px;background:var(--acc2);color:#fff;font-size:21px;font-weight:900;line-height:1.3;text-align:center}
+.ring{position:relative;width:230px;height:230px;margin:6px auto 0}.ring svg{display:block}
+.ringt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ringt b{font:900 54px/1 var(--sans);font-variant-numeric:tabular-nums}.ringt small{color:var(--sub);font-size:15px;margin-top:6px}
+#rstat{text-align:center;font-size:20px;font-weight:800;margin:10px 0 2px}#rsub{text-align:center}
+.hold{position:relative;overflow:hidden;width:100%;margin-top:12px;border:2px solid var(--line);background:var(--card);border-radius:18px;min-height:56px;font-size:17px;font-weight:900;color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none}
+.hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc2);opacity:.45}.hold.on i{width:100%;transition:width 1s linear}.hold span{position:relative}
+/* 하단 탭 · Spotify 플레이어 */
+.dock{position:fixed;left:10px;right:10px;z-index:45;max-width:540px;margin:auto;padding:8px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.dockrow{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px}.dockrow #spnow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub)}.dockrow .chip{margin:0;padding:0 10px;min-height:36px}
+.spp{border-radius:12px;overflow:hidden;line-height:0;background:var(--card);isolation:isolate}.spp iframe{display:block;border:0;border-radius:12px;color-scheme:light;background:transparent}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(23,26,43,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);max-width:560px;margin:0 auto}
+.tabs button{min-height:52px;border:0;background:transparent;font-size:11.5px;font-weight:800;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs button i{font-style:normal;font-size:20px;filter:grayscale(1);opacity:.7}
+.tabs button[aria-selected=true]{color:var(--acc)}.tabs button[aria-selected=true] i{filter:none;opacity:1}
+.off{display:none!important}
+/* 서랍·안내창 */
+dialog{max-width:480px;width:calc(100% - 24px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:20px;max-height:88vh}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));border-bottom:0}
+dialog.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+dialog h3{margin:0 0 10px;font-size:19px}dialog ul{margin:0 0 14px;padding-left:18px;color:var(--sub);font-size:15px;line-height:1.7}dialog li b{color:var(--ink)}
+dialog .card{background:transparent;border:0;padding:0;margin:0 0 16px}
+.cl{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--sub)}.cl input{margin-top:2px;width:20px;height:20px;accent-color:var(--acc);flex:none}
+#wel .cl{color:var(--ink)}#wel .cl b{color:var(--acc)}
+#ear{display:none;position:fixed;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:60;max-width:536px;margin:auto;padding:12px 14px;border-radius:14px;background:#ffd9d3;color:#5a1208;font-size:15px;font-weight:700}
+.fi{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px}.fi input:not([type=checkbox]){flex:1;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);font:inherit;padding:0 12px}
+.sso{display:grid;gap:8px}.sso button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;border:0;font-size:15px;font-weight:800}.ssok{background:#FEE500;color:rgba(0,0,0,.85)}.ssog{background:#fff;color:#1f1f1f}.sso button:disabled{opacity:.45}
+footer{font-size:12.5px;color:var(--sub);padding:8px 0 24px;line-height:1.6}footer a{color:var(--sub)}
+.credit{font-size:12px;color:var(--sub);margin:12px 2px 0}.credit a{color:var(--sub)}
+
+/* 라이트 테마: 같은 변수 이름에 밝은 값. 연두는 흰 바탕에서 안 읽혀서 진한 초록으로 */
+:root{color-scheme:dark}:root[data-theme=light]{color-scheme:light;--bg:#F5F6FA;--card:#FFFFFF;--card2:#ECEEF5;--ink:#15172B;--sub:#596080;--acc:#3F7F00;--acc2:#D93A66;--on:#FFFFFF;--line:#DCE0EC;--accbg:rgba(63,127,0,.11);--warn:#FFF3E2;--wi:#7A4300}
+:root[data-theme=light] header{background:rgba(245,246,250,.92)}:root[data-theme=light] .bar{background:rgba(255,255,255,.96)}
+:root[data-theme=light] #msg{background:#FFE3EA;color:#7A1532}:root[data-theme=light] .dock{box-shadow:0 12px 32px rgba(20,22,43,.15)}
+:root[data-theme=light] dialog::backdrop{background:rgba(20,22,43,.45)}:root[data-theme=light] .ssog{border:1px solid #DADCE0}
+#thseg{grid-template-columns:repeat(3,1fr)}#thseg button{font-size:13.5px;color:var(--ink)}.thb{width:38px;min-height:38px;padding:0;font-size:17px}.hdr{display:flex;gap:6px}
+/* 첫 화면(가입·동의): 화면 전체를 덮고 닫을 수 없음 */
+dialog.gate{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:0;background:var(--bg)}
+.gw{max-width:480px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px))}
+.glogo{font-size:30px;margin:6px 0 4px}.gs{margin:22px 0 10px;font-size:15px;font-weight:900;color:var(--acc);font-family:var(--mono)}
+.gate .cl{padding:10px 0;border-bottom:1px solid var(--line);margin:0}.gate .cl b{color:var(--acc)}#wel .cl.opt b{color:var(--sub)}
+.gate details{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.gate summary{font-weight:800;cursor:pointer}
+.elev{background:var(--card2);border-radius:14px;padding:10px 12px 6px;margin-bottom:10px}.elev svg{display:block;width:100%;height:96px}.elev .et{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub)}.elev .et b{color:var(--ink);font-weight:800}
+.clb{flex:1;min-width:0}.clb label{cursor:pointer;display:block}.more summary{font-size:12.5px;color:var(--sub);cursor:pointer;list-style:none;width:max-content;padding:2px 0}.more summary::-webkit-details-marker{display:none}.more summary::after{content:" ▾"}.more[open]>summary::after{content:" ▴"}.more p{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--sub)}.more.big2>summary{font-size:14px;font-weight:800;color:var(--acc);padding:6px 0}.cpl{background:var(--card2);border-radius:14px;padding:12px;margin-bottom:10px}.cpl h4{margin:0 0 4px;font-size:15px}.cpl .cs{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.cpl .cs>b{font-size:13px;color:var(--acc)}.cpl .cs small{color:var(--sub)}.cpl ol{margin:4px 0 0;padding-left:20px;font-size:13.5px;line-height:1.55}.cpl ol small{color:var(--sub)}.cpl .row{display:flex;gap:8px;margin-top:10px}.cpl .row button{flex:1}
+.gate .cgrp{border:1px solid var(--line);border-radius:14px;padding:0 12px;margin-top:10px}.gate .cgrp>summary{list-style:none;cursor:pointer;padding:13px 0;font-size:14px;font-weight:800;color:var(--acc2)}.gate .cgrp.ok>summary{color:var(--acc)}.gate .cgrp>summary::-webkit-details-marker{display:none}.gate .cgrp>summary::after{content:" ▾"}.gate .cgrp[open]>summary::after{content:" ▴"}.gate .cgrp[open]>summary{border-bottom:1px solid var(--line)}.gate .cgrp .cl:last-child{border-bottom:0}
+.gate .more{border:0;padding:0;margin:0;border-radius:0}.gate .more summary{font-weight:500}.more.big>summary{font-size:15px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px}
+#gmsg{color:var(--acc2);font-weight:700;min-height:1em}
 </style></head><body>
-<header><div class="hd"><h1>CADENCE<span>.FM</span></h1><button class="guide" id="og">BPM 가이드</button></div><nav class="tabs" role="tablist" id="tabs"><button role="tab" data-t="run">🏃 코스</button><button role="tab" data-t="music">🎵 음악</button><button role="tab" data-t="log">📅 기록</button><button role="tab" data-t="me">👤 내 정보</button></nav></header>
+<header><div class="hd"><h1>CADENCE<span>.FM</span></h1><div class="hdr"><button class="guide thb" id="thb" aria-label="라이트·다크 테마 바꾸기">🌙</button><button class="guide" id="og">BPM 가이드</button></div></div></header>
 <div id="ear" role="alert">👂 90dB 이상은 귀에 무리가 갈 수 있어요. 소리를 낮춰 주세요.</div>
 <main>
-<div class="safe">🎧 90dB 이상은 귀에 무리가 갈 수 있어요. 주변 소리가 들릴 정도로 소리를 낮추고, 차도 근처에서는 주의하세요.</div>
 <div id="msg" role="alert"></div>
-<section class="card" data-tab="music"><h2><span class="n">01</span>오늘의 러닝 모드</h2><div id="types" class="grid"></div><p id="tdesc" class="hint"></p></section>
-<section class="card" data-tab="music"><h2><span class="n">02</span>페이스 · 케이던스</h2><div class="chips" id="quick"></div>
-<div class="seg"><button id="m1">페이스(분/km)</button><button id="m2">케이던스(spm)</button></div>
-<div class="step"><button data-s="v-" aria-label="속도 낮추기">−</button><b id="val"></b><button data-s="v+" aria-label="속도 높이기">＋</button></div><p class="hint" id="vhint"></p>
-<div class="step"><button data-s="t-" aria-label="시간 줄이기">−</button><b id="min"></b><button data-s="t+" aria-label="시간 늘리기">＋</button></div>
-<p class="hint">케이던스(spm)는 1분 동안의 걸음 수예요. 스마트워치·러닝 앱 수치를 알면 직접 넣는 게 가장 정확해요.</p></section>
-<section class="card" data-tab="music"><h2><span class="n">03</span>나라 · 분위기</h2><div id="countries" class="chips"></div><div id="genres" class="chips" style="margin-top:10px"></div><p class="hint">곡 검색어로 고르기 때문에 실제 나라·분위기와 다른 곡이 섞일 수 있어요. 목표 BPM에 맞는 곡만 남아서 잔잔한 분위기는 곡이 적을 수 있어요.</p></section>
-<section class="card" data-tab="run"><h2><span class="n">★</span>스타일 추천 코스</h2><p class="hint" style="margin:0 0 8px">고르면 지도에 코스가 그려지고, 아래 '이 코스로 달리기 시작'으로 따라 달릴 수 있어요.</p><div id="celeb"></div><p class="hint">실제 연예인이 뛴 동선이 아니라, 공개된 기록과 스타일에서 착안한 추천 코스예요(비공식). 경로는 지도 데이터로 자동 계산한 것이라 다리 통행·공사·통제 여부를 달리기 전에 직접 확인하세요. 코스를 고를 때는 이용자 위치가 아니라 정해진 명소 좌표만 서버로 보내요.</p></section>
-<section class="card" data-tab="run"><h2><span class="n">04</span>주변 러닝 스팟</h2>
+<!-- ── 플레이어(첫 화면) ── -->
+<section data-tab="music">
+ <div class="prow"><button class="pill acc" id="pmode">빌드업 · 30분 ▾</button><button class="pill" id="pmus">🇰🇷 에너지 ▾</button></div>
+ <div class="dialw"><button class="ic l" data-s="v-" aria-label="목표 BPM 낮추기">−</button><svg id="dial" width="210" height="210" viewBox="0 0 210 210" role="img" aria-label="목표 BPM"><circle cx="105" cy="105" r="91" stroke="var(--card2)" stroke-width="14" fill="none"/><circle id="darc" cx="105" cy="105" r="91" stroke="var(--acc)" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="572" stroke-dashoffset="200" transform="rotate(-90 105 105)"/><text id="dval" x="105" y="117" text-anchor="middle" font-size="56" font-weight="800" fill="var(--ink)">–</text><text x="105" y="142" text-anchor="middle" font-size="13" fill="var(--sub)">목표 BPM · 돌려서 조절</text></svg><button class="ic l" data-s="v+" aria-label="목표 BPM 높이기">＋</button></div>
+ <p class="dsub" id="dsub"></p>
+ <div class="sbar" id="sbar"></div>
+ <div class="np"><img id="npimg" alt="" hidden><i class="ph" id="npph"></i><div class="npx"><small><span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="npk">곡 추천을 받아 보세요</span></small><b id="npt">목표 BPM에 맞는 10곡</b><span id="npa">나라·분위기는 위에서 바꿀 수 있어요</span><em id="npb"></em></div></div>
+ <div class="ctrl"><button class="ic" id="npprev" aria-label="이전 곡">⏮</button><button class="ic xl" id="pp" aria-label="재생">▶</button><button class="ic" id="npnext" aria-label="다음 곡">⏭</button></div>
+ <div class="srcsw" id="srcsw"><button data-src="pv">미리 듣기</button><button data-src="sp">Spotify</button><button data-src="yt">YouTube 전곡</button></div>
+ <p class="srch" id="srch"></p>
+ <button class="chip" id="pickaudio">내 음악 파일 재생</button>
+ <input id="audiofiles" hidden type="file" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac">
+ <p class="hint">내 음악 파일은 업로드 없이 이어서 재생해요. 지원 기기에서는 화면을 잠가도 재생하고 잠금화면에서 곡을 바꿀 수 있어요. 재생 중에는 탭을 열어 두세요.</p>
+ <div class="vr"><span>🔊</span><input id="vol" type="range" min="0" max="1" step=".05" aria-label="소리 크기"></div>
+ <div id="ytbox" hidden style="margin-top:10px"><div id="ytp"></div><p class="hint" id="ytnow"></p><div class="chips off"><button class="chip" id="ytprev">⏮ 이전</button><button class="chip" id="ytnext">⏭ 다음</button></div><p class="hint">가장 비슷한 영상을 자동으로 찾아서 같은 곡이 아닐 수 있어요. 화면을 끄거나 다른 앱으로 가면 재생이 멈춰요.</p></div>
+ <button class="pri wide" id="go" disabled>곡 추천 받기</button>
+ <button class="drawer" id="cdraw"><span><b>🏃 코스</b><small id="cdl">추천 코스 · 현재 위치 · 지도에서 고르기</small></span><span class="pill acc">열기 ▶</span></button>
+ <div class="safe">🎧 주변 소리가 들릴 정도로 소리를 낮추고, 차도 근처에서는 주의하세요. 90dB 이상은 귀에 무리가 갈 수 있어요.</div>
+</section>
+<section id="res" data-tab="music" hidden><h2 style="margin:18px 2px 0;justify-content:space-between"><span>다음 곡</span><small class="hint" style="margin:0;font-weight:600">▶ 바로 듣기 · '담기'한 곡을 이어 들어요</small></h2><div id="curve" class="curve"></div><div id="songs"></div>
+ <p class="credit">곡 정보·앨범 이미지 <a href="https://open.spotify.com" target="_blank" rel="noopener">Spotify</a> · BPM <a href="https://reccobeats.com" target="_blank" rel="noopener">ReccoBeats</a> · 미리 듣기 <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a></p>
+ <div class="off"><button id="ytq"></button><button id="spq"></button><button id="chain"></button></div>
+</section>
+<!-- ── 코스 ── -->
+<section class="card" data-tab="run"><h2><span class="n">★</span>스타일 추천 코스</h2><p class="hint" style="margin:0 0 8px">고르면 지도에 코스가 그려지고, 아래 '이 코스로 달리기 시작'으로 따라 달릴 수 있어요.</p><details id="celebg" class="more big2"><summary id="celebs">추천 코스 펼쳐서 고르기</summary><div id="celeb"></div></details><details class="more"><summary>ⓘ 코스 안내 · 주의</summary><p class="hint">실제 연예인이 뛴 동선이 아니라, 공개된 기록과 스타일에서 착안한 추천 코스예요(비공식). 경로는 지도 데이터로 자동 계산한 것이라 다리 통행·공사·통제 여부를 달리기 전에 직접 확인하세요. 코스를 고를 때는 이용자 위치가 아니라 정해진 명소 좌표만 서버로 보내요.</p></details></section>
+<section class="card" data-tab="run"><h2><span class="n">📍</span>주변 러닝 스팟 · 순환 코스</h2>
 <div class="chips"><button class="chip" id="loc">📍 현재 위치 (1회)</button><button class="chip" id="pick">🗺 지도에서 고르기</button></div>
 <p class="hint" id="place">위치는 버튼을 누를 때 한 번만 쓰고 저장하지 않아요. 허용하지 않아도 지도에서 직접 고를 수 있어요.</p><div id="map" hidden></div>
 <div id="course" hidden><h2 style="margin:16px 0 8px">🏃 순환 코스 추천</h2><p class="hint" style="margin:0 0 8px">고른 위치에서 출발해 다시 돌아오는 코스예요. 거리를 고르세요.</p>
 <div class="chips" id="kms"></div><button id="mk" class="pri" style="width:100%;margin-top:10px">이 위치에서 코스 만들기</button><div id="clist"></div><p class="hint" id="csrc"></p></div>
-<div id="runbox" hidden style="margin-top:14px"><label class="pk"><input type="checkbox" id="okrun"><span>러닝 중 내 위치를 계속 읽어 지도에 표시하고 달린 거리를 재는 데 동의합니다. 위치는 이 기기 화면에서만 쓰고, 서버로 보내거나 저장하지 않아요.</span></label>
-<div class="chips" id="kmv" style="margin-top:8px"></div><label class="pk" style="margin-top:8px"><input type="checkbox" id="kmd"><span>음성에 페이스·시간도 같이 말하기 (끄면 \"1킬로미터\"처럼 거리만)</span></label>
-<button id="runstart" class="pri" style="width:100%;margin-top:8px" disabled>▶ 이 코스로 달리기 시작</button>
-<div id="runhud" hidden><div id="rstat" style="font-size:24px;font-weight:700;margin:12px 0 4px"></div><p class="hint" id="rsub" style="margin:0 0 10px"></p><button id="runstop" class="pri" style="width:100%">■ 달리기 종료</button>
-<p class="hint">정한 거리마다 음성으로 알려 드려요. 화면이 꺼지면 위치 갱신과 음성이 멈출 수 있어서, 달리는 동안 화면을 켜 둬요(지원하는 브라우저). 코스에서 50m 넘게 벗어나면 알려 드려요. 방향 안내(좌회전·우회전)는 아직 없어요.</p></div></div>
+<div id="runbox" hidden style="margin-top:14px">
+<div id="elev" class="elev" hidden></div>
+<div id="cpl" class="cpl" hidden></div>
+<div class="chips" id="kmv" style="margin-top:8px"></div><label class="pk" style="margin-top:8px"><input type="checkbox" id="kmd"><span>음성에 평균 페이스·경과 시간도 같이 말하기 (끄면 달린 거리·남은 거리·지금 위치만)</span></label>
+<button id="runstart" class="pri" style="width:100%;margin-top:8px">▶ 이 코스로 달리기 시작</button>
+<div id="runhud" hidden><div id="nav" class="nav" hidden></div><button class="chip" id="recenter" hidden style="width:100%;margin-bottom:8px">📍 내 위치로 지도 돌아가기</button>
+<div class="ring"><svg width="230" height="230" viewBox="0 0 230 230"><circle cx="115" cy="115" r="100" stroke="var(--card2)" stroke-width="16" fill="none"/><circle id="rring" cx="115" cy="115" r="100" stroke="var(--acc)" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="628" stroke-dashoffset="628" transform="rotate(-90 115 115)"/></svg><div class="ringt"><b id="rkm">0.00</b><small id="rof">km</small></div></div>
+<div id="rstat"></div><p class="hint" id="rsub" style="margin:0 0 6px"></p><button id="runstop" class="hold"><i></i><span>■ 1초 길게 눌러 종료</span></button>
+<details class="more"><summary>ⓘ 길 안내는 이렇게 동작해요</summary><p class="hint">지도가 내 위치를 따라가고, 갈림길 40m 앞에서 '좌회전'처럼 알려 드려요. 정한 거리마다 '2킬로미터 왔어요. 남은 거리 3킬로미터. 지금 OO동 근처예요'처럼 말해 줘요. 웹사이트라서 화면이 꺼지거나 다른 앱으로 가면 위치·음성이 멈춰요 — 달리는 동안 화면을 켜 두세요(지원하는 브라우저는 자동으로 켜 둠). 코스에서 50m 넘게 벗어나면 알려 드려요.</p></details></div></div>
 <div id="plist"></div></section>
-<section class="card" id="res" data-tab="music" hidden><h2><span class="n">MIX</span>맞춤 BPM 플레이리스트</h2><div id="curve" class="curve"></div><div id="songs"></div>
-<label class="pk" style="margin-top:12px"><input type="checkbox" id="okyt"><span>풀버전 재생을 위해 YouTube(Google) 플레이어를 불러오고, 곡 제목·가수가 영상 검색을 위해 CADENCE 서버를 거쳐 YouTube로 전송되는 데 동의합니다.</span></label>
-<button id="ytq" class="pri" style="width:100%;margin-top:8px">▶ 고른 곡 풀버전 이어 듣기 (YouTube)</button>
-<div id="ytbox" hidden style="margin-top:10px"><div id="ytp"></div><p class="hint" id="ytnow"></p><div class="chips"><button class="chip" id="ytprev">⏮ 이전</button><button class="chip" id="ytnext">⏭ 다음</button></div><p class="hint">가장 비슷한 영상을 자동으로 찾기 때문에 같은 곡이 아닐 수 있어요. 폰에서 화면을 끄면 재생이 멈출 수 있어요.</p></div>
-<button id="chain" class="pri" style="width:100%;margin-top:12px">▶ 고른 곡 순서대로 30초씩 듣기</button>
-<div class="vr"><span>🔊 소리 크기</span><input id="vol" type="range" min="0" max="1" step=".05" aria-label="소리 크기"></div>
-<p class="hint">👂 80dB 이상을 오래 들으면 청력에 해로울 수 있어요. 90dB는 일주일에 4시간 이내를 권장해요(WHO 안전 청취 기준). 이 앱은 이어폰의 실제 음량을 측정하지 않아요.</p></section>
-<section class="card" data-tab="log"><h2><span class="n">LOG</span>러닝 체크인</h2><button id="done" class="pri" style="width:100%">✅ 오늘 달렸어요</button><p class="hint" id="streak"></p><p class="hint">기록은 이 기기에만 저장돼요.</p></section>
+<!-- ── 기록 ── -->
+<section class="card" data-tab="log"><h2><span class="n">LOG</span>러닝 체크인</h2><button id="done" class="pri" style="width:100%">✅ 오늘 달렸어요</button><p class="hint" id="streak"></p><p class="hint"><span id="syncstate" role="status"></span> <button class="chip" id="syncretry" hidden>다시 시도</button></p></section>
+<!-- ── 내 정보 ── -->
 <section class="card" data-tab="me"><h2><span class="n">ME</span>키 · 몸무게</h2><p class="hint" style="margin:0 0 8px">달리기 칼로리(추정)와 체질량지수(참고값)를 보여 드리는 데만 써요.</p>
 <div class="fi"><span style="width:60px">키</span><input id="ph" type="number" inputmode="decimal" min="100" max="230" placeholder="cm"></div><div class="fi"><span style="width:60px">몸무게</span><input id="pw" type="number" inputmode="decimal" min="25" max="250" placeholder="kg"></div>
-<label class="pk" style="margin-top:10px"><input type="checkbox" id="okp"><span>[건강 관련 정보 동의] 키·몸무게를 이 기기 안에만 저장하는 데 동의합니다. 서버로 보내지 않아요. 언제든 삭제할 수 있어요.</span></label>
+<div class="pk" style="margin-top:10px"><input type="checkbox" id="okp"><div class="clb"><label for="okp">[건강 관련 정보 동의] 키·몸무게를 이 기기에만 저장</label><details class="more"><summary>자세히</summary><p>키·몸무게를 이 기기 안에만 저장하는 데 동의합니다. 서버로 보내지 않아요. 언제든 삭제할 수 있어요.</p></details></div></div>
 <div class="chips" style="margin-top:10px"><button class="chip" id="psave">저장</button><button class="chip" id="pdel">삭제</button></div><p class="hint" id="pinfo"></p></section>
-<section class="card" data-tab="me"><h2><span class="n">INFO</span>알아 두세요</h2><p class="hint" style="margin:0">📱 폰 건강 앱(애플 건강·삼성 헬스·구글 핏)과는 연동되지 않아요. 웹사이트는 건강 앱 데이터를 읽거나 쓸 수 없고, 앱으로 만들어야 가능해요.</p><p class="hint">👂 이 앱은 이어폰의 실제 음량(dB)을 측정하지 못해요. 대신 음악을 틀 때 \"90dB 이상은 귀에 무리가 갈 수 있다\"는 안내를 띄워요.</p></section>
-<footer>BPM은 <a href="https://getsongbpm.com" target="_blank" rel="noopener">GetSongBPM</a> 제공 값을 우선 쓰고, 없으면 미리듣기 30초를 이 기기에서 분석한 추정값을 "추정"으로 표시해요. 둘 다 없는 곡은 추천에서 제외해요. 코스는 <a href="https://openrouteservice.org" target="_blank" rel="noopener">openrouteservice</a>와 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자 데이터로 계산하며 안전을 보장하지 않으니 직접 확인하고 달리세요. <b>통증이 있으면 운동을 멈추고 전문가와 상담하세요.</b> 곡 정보·미리듣기·앨범 이미지는 Apple, 지도와 장소 검색은 네이버 제공입니다. 풀버전 재생은 YouTube 플레이어를 쓰며, 이를 이용하면 <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 서비스 약관</a>에 동의하는 것으로 보고, 데이터 처리는 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a>을 따릅니다. <a href="privacy.html">개인정보 처리방침</a></footer>
+<section class="card" data-tab="me"><h2><span class="n">ID</span>계정</h2>
+<div id="acIn"><p class="hint" style="margin:0 0 8px" id="acwho"></p><div class="chips"><button class="chip" id="lout">로그아웃</button><button class="chip" id="ldel">회원 탈퇴</button></div></div>
+<p class="hint" id="acmsg" role="status"></p></section>
+<section class="card" data-tab="me"><h2><span class="n">UI</span>화면 테마</h2><div class="seg" id="thseg"><button data-th="auto">기기 설정 따라</button><button data-th="light">☀️ 라이트</button><button data-th="dark">🌙 다크</button></div></section>
+<section class="card" data-tab="me"><h2><span class="n">OK</span>동의 내용</h2><p class="hint" style="margin:0 0 10px" id="cinfo"></p>
+<p class="hint" style="margin:0 0 6px;color:var(--ink);font-weight:800">선택 동의 — 체크하면 동의, 해제하면 철회예요. 언제든 다시 바꿀 수 있어요.</p>
+<div class="pk"><input type="checkbox" id="okrun"><div class="clb"><label for="okrun">[선택] <b>달리기 길 안내</b></label><details class="more"><summary>자세히</summary><p>달리는 동안 내 위치를 계속 읽어 지도에 표시하고 길·거리 안내를 받아요. 위치는 이 기기에서만 쓰고, 동네 이름을 찾을 때만 네이버 지도에 보내요. 서버로 보내거나 저장하지 않아요.</p></details></div></div>
+<div class="pk"><input type="checkbox" id="okyt"><div class="clb"><label for="okyt">[선택] <b>YouTube 전곡 재생</b></label><details class="more"><summary>자세히</summary><p>YouTube(Google) 플레이어를 불러오고, 곡 제목·가수가 영상 검색을 위해 CADENCE 서버를 거쳐 YouTube로 전송돼요.</p></details></div></div>
+<div class="pk"><input type="checkbox" id="oksp"><div class="clb"><label for="oksp">[선택] <b>Spotify 플레이어</b></label><details class="more"><summary>자세히</summary><p>이 기기의 브라우저가 Spotify(스웨덴·미국)에 직접 연결해 플레이어를 불러와요.</p></details></div></div>
+<div class="chips" style="margin-top:6px"><button class="chip" id="callopt">선택 항목 모두 동의</button><button class="chip" id="creopen">필수 동의 내용 보기</button></div></section>
+<section class="card" data-tab="me"><details class="more big"><summary><span class="n">INFO</span> 알아 두세요 · 건강 앱 · 음량</summary><p class="hint" style="margin:0">📱 폰 건강 앱(애플 건강·삼성 헬스·구글 핏)과는 연동되지 않아요. 웹사이트는 건강 앱 데이터를 읽거나 쓸 수 없고, 앱으로 만들어야 가능해요.</p><p class="hint">👂 이 앱은 이어폰의 실제 음량(dB)을 측정하지 못해요. 대신 음악을 틀 때 "90dB 이상은 귀에 무리가 갈 수 있다"는 안내를 띄워요. 80dB 이상을 오래 들으면 청력에 해로울 수 있고, 90dB는 일주일에 4시간 이내를 권장해요(WHO 안전 청취 기준).</p></details></section>
+<footer data-tab="me"><details class="more"><summary>ⓘ 출처 · 데이터 제공 · 안전 안내</summary>곡 정보·앨범 이미지는 <a href="https://open.spotify.com" target="_blank" rel="noopener">Spotify</a>, 미리 듣기는 <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a>에서 가져와요. BPM은 <a href="https://getsongbpm.com" target="_blank" rel="noopener">GetSongBPM</a> 제공 값을 우선 쓰고, 없으면 <a href="https://reccobeats.com" target="_blank" rel="noopener">ReccoBeats</a> 값을, 그것도 없으면 미리듣기 30초를 이 기기에서 분석한 추정값을 "추정"으로 표시해요. 둘 다 없는 곡은 추천에서 제외해요. 코스는 <a href="https://openrouteservice.org" target="_blank" rel="noopener">openrouteservice</a>와 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자 데이터로 계산하며 안전을 보장하지 않으니 직접 확인하고 달리세요. 곡 정보·미리듣기·앨범 이미지는 Apple(Apple 검색이 안 될 때는 <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a>), 지도와 장소 검색은 네이버 제공입니다. 풀버전 재생은 YouTube 플레이어를 쓰며, 이를 이용하면 <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 서비스 약관</a>에 동의하는 것으로 보고, 데이터 처리는 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a>을 따릅니다.</details><b>통증이 있으면 운동을 멈추고 전문가와 상담하세요.</b><br><a href="privacy.html">개인정보 처리방침</a> · <a href="location-terms.html">위치기반서비스 이용약관</a></footer>
 </main>
-<div class="bar"><div class="bi"><label class="cl"><input type="checkbox" id="ok"><span>만 14세 이상이며, 곡 검색(Apple, 미국)·BPM 조회(GetSongBPM)에 곡 정보가, 장소 검색(네이버)·코스 계산(openrouteservice, 독일)에 검색어와 선택한 위치(추천 코스는 정해진 명소 좌표)가 CADENCE 서버(Cloudflare)를 거쳐 전송되는 것에 동의합니다. 위치는 저장하지 않아요.</span></label>
-<div class="go"><div class="br"><span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="big" id="tb">–<small>목표 BPM</small></div></div><button class="pri" id="go" disabled>트랙 추천 받기</button></div></div></div>
-<dialog id="gm"><h3>BPM 가이드</h3><p class="hint" id="gh"></p><ul id="gl"></ul><button class="pri" id="cg" style="width:100%">확인</button></dialog>
+<div id="spbox" class="dock" hidden><div id="spp" class="spp"></div><div class="dockrow"><span id="spnow"></span><button class="chip" id="spprev" aria-label="이전 곡">⏮</button><button class="chip" id="spnext" aria-label="다음 곡">⏭</button><button class="chip" id="spx" aria-label="플레이어 닫기">✕</button></div></div>
+<div class="bar"><input type="checkbox" id="ok" hidden><span id="tb" hidden></span>
+<nav class="tabs" role="tablist" id="tabs"><button role="tab" data-t="music"><i>🎵</i>플레이어</button><button role="tab" data-t="run"><i>🏃</i>코스</button><button role="tab" data-t="log"><i>📅</i>기록</button><button role="tab" data-t="me"><i>👤</i>내 정보</button></nav></div>
+<!-- 설정 서랍: 운동 방법·페이스·시간 -->
+<dialog id="dset" class="sheet" aria-labelledby="dsettitle"><section class="card"><h3 id="dsettitle">오늘의 러닝 모드</h3><div id="types" class="grid"></div><p id="tdesc" class="hint"></p></section>
+<section class="card"><h3>페이스 · 케이던스</h3><div class="seg"><button id="m1">페이스(분/km)</button><button id="m2">케이던스(spm)</button></div>
+<div class="step"><button data-s="v-" aria-label="속도 낮추기">−</button><b id="val"></b><button data-s="v+" aria-label="속도 높이기">＋</button></div><p class="hint" id="vhint"></p>
+<div class="step"><button data-s="t-" aria-label="시간 줄이기">−</button><b id="min"></b><button data-s="t+" aria-label="시간 늘리기">＋</button></div>
+<p class="hint">케이던스(spm)는 1분 동안의 걸음 수예요. 스마트워치·러닝 앱 수치를 알면 직접 넣는 게 가장 정확해요.</p></section>
+<button class="pri" style="width:100%" data-close="dset">완료</button></dialog>
+<!-- 음악 서랍: 나라·분위기 -->
+<dialog id="dmus" class="sheet" aria-labelledby="dmustitle"><section class="card"><h3 id="dmustitle">나라 · 분위기</h3><div id="countries" class="chips"></div><div id="genres" class="chips" style="margin-top:10px"></div><details class="more"><summary>ⓘ 추천 방식</summary><p class="hint">나라별 가수 목록(한국 300여 팀 등, 가수당 최대 20곡)에서 매번 무작위로 골라 BPM이 확인된 곡만 추천해요. 분위기는 곡의 에너지·밝기 값으로 거르는 대략 기준이라, 잔잔한 분위기는 곡이 적을 수 있어요. 한 가수는 최대 2곡.</p></details></section>
+<button class="pri" style="width:100%" id="dmusgo">이 조건으로 곡 추천 받기</button><button class="ghost" style="width:100%;margin-top:8px" data-close="dmus">닫기</button></dialog>
+<!-- 처음 쓸 때 동의(재생 출처) -->
+<dialog id="jit" aria-labelledby="jith"><h3 id="jith"></h3><p class="hint" id="jitp" style="margin:0 0 14px"></p><button class="pri" style="width:100%" id="jitok">동의하고 재생</button><button class="ghost" style="width:100%;margin-top:8px" data-close="jit">동의 안 함</button></dialog>
+<dialog id="wel" class="gate" aria-labelledby="welh"><div class="gw">
+<h1 class="glogo">CADENCE<span>.FM</span></h1><p class="hint" style="margin:0">달리는 속도에 맞춘 음악과 코스. 가입하고 시작해요.</p>
+<h3 id="welh" class="gs">1 · 약관 동의</h3>
+<button class="guide" id="call" style="width:100%">✓ 전체 동의하기 (선택 항목 포함)</button>
+<details id="cgrp" class="cgrp"><summary><span id="cstat">항목별로 보기</span></summary>
+<label class="cl"><input type="checkbox" id="c0"><span><b>[필수]</b> 만 14세 이상이에요.</span></label>
+<div class="cl"><input type="checkbox" id="c1"><div class="clb"><label for="c1"><b>[필수]</b> 곡·장소 정보 전송 (Cloudflare 경유)</label><details class="more"><summary>자세히</summary><p>곡 목록(Spotify에서 받음, 내 정보는 보내지 않음)·미리 듣기(Deezer, 프랑스)·예비 곡 검색(Apple, 미국)·BPM 조회(<a href="https://getsongbpm.com" target="_blank" rel="noopener">GetSongBPM</a>·<a href="https://reccobeats.com" target="_blank" rel="noopener">ReccoBeats</a>)에 곡 정보가, 장소 검색(네이버)·코스 계산(openrouteservice, 독일)에 검색어와 고른 출발 위치(추천 코스는 정해진 명소 좌표)가 CADENCE 서버(Cloudflare)를 거쳐 전송되는 데 동의해요. 위치는 저장하지 않아요.</p></details></div></div>
+<div class="cl"><input type="checkbox" id="c4"><div class="clb"><label for="c4"><b>[필수]</b> 위치기반서비스 이용약관</label><details class="more"><summary>자세히</summary><p><a href="location-terms.html" target="_blank" rel="noopener">위치기반서비스 이용약관</a>에 동의해요. (코스 추천·현재 위치 표시에 내 위치를 써요. 위치는 저장하지 않아요.)</p></details></div></div>
+<div class="cl"><input type="checkbox" id="a2"><div class="clb"><label for="a2"><b>[필수]</b> 회원 정보 저장</label><details class="more"><summary>자세히</summary><p>회원 정보 — 아이디(카카오·구글 로그인은 회원 번호를 되돌릴 수 없게 바꾼 값), 비밀번호(복원할 수 없게 암호화한 값, 아이디 가입만), 러닝 설정, 달린 날짜를 회원 탈퇴 때까지 CADENCE 서버에 저장하는 데 동의해요. 이름·이메일·위치·키·몸무게는 받지 않아요.</p></details></div></div>
+<div class="cl"><input type="checkbox" id="a3"><div class="clb"><label for="a3"><b>[필수]</b> 국외 저장 (Cloudflare, 미국)</label><details class="more"><summary>자세히</summary><p>회원 정보가 서버 운영 업체 Cloudflare(미국 회사)의 국외 데이터센터에 저장·처리되는 데 동의해요.</p></details></div></div>
+<p class="hint" style="margin:14px 0 0;font-weight:800;color:var(--ink)">선택 — 동의하지 않아도 가입하고 쓸 수 있어요. '내 정보'에서 언제든 바꿀 수 있어요.</p>
+<div class="cl opt"><input type="checkbox" id="c7"><div class="clb"><label for="c7"><b>[선택]</b> 달리기 길 안내</label><details class="more"><summary>자세히</summary><p>달리기 길 안내 — 달리는 동안 내 위치를 계속 읽어 지도에 표시하고 길·거리 안내를 받아요. 위치는 이 기기에서만 쓰고, 동네 이름을 찾을 때만 네이버 지도에 보내요. 저장하지 않아요.</p></details></div></div>
+<div class="cl opt"><input type="checkbox" id="c8"><div class="clb"><label for="c8"><b>[선택]</b> YouTube 전곡 재생</label><details class="more"><summary>자세히</summary><p>YouTube 전곡 재생 — YouTube(Google) 플레이어를 불러오고, 곡 제목·가수가 영상 검색을 위해 CADENCE 서버를 거쳐 YouTube로 전송돼요.</p></details></div></div>
+<div class="cl opt"><input type="checkbox" id="c9"><div class="clb"><label for="c9"><b>[선택]</b> Spotify 플레이어</label><details class="more"><summary>자세히</summary><p>Spotify 플레이어 — 이 기기의 브라우저가 Spotify(스웨덴·미국)에 직접 연결해 플레이어를 불러와요.</p></details></div></div>
+</details>
+<div id="gstep2"><h3 class="gs">2 · 가입 · 로그인</h3>
+<p class="hint" style="margin:0 0 10px">처음이면 가입, 이미 가입했으면 로그인돼요. 카카오·구글에서는 회원 번호만 받아요(이름·이메일·프로필은 받지 않음).</p>
+<div class="sso"><button id="ssok" class="ssok"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.5 2 10.8c0 2.78 1.86 5.22 4.66 6.6l-.95 3.5c-.08.3.26.55.52.38l4.15-2.75c.53.06 1.07.1 1.62.1 5.52 0 10-3.5 10-7.83S17.52 3 12 3z"/></svg><span>카카오로 시작하기</span></button>
+<button id="ssog" class="ssog"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Google로 시작하기</span></button></div>
+<details><summary>아이디로 가입 · 로그인</summary>
+<div class="fi" style="margin-top:10px"><label for="lid" style="width:72px">아이디</label><input id="lid" autocomplete="username" autocapitalize="none" maxlength="20" placeholder="영문 소문자·숫자 4~20자"></div>
+<div class="fi"><label for="lpw" style="width:72px">비밀번호</label><input id="lpw" type="password" autocomplete="current-password" maxlength="72" placeholder="8자 이상"></div>
+<div class="chips" style="margin-top:10px"><button class="chip" id="lin">로그인</button><button class="chip" id="lup">가입하기</button></div></details></div>
+<button class="pri" id="gsave" style="width:100%;margin-top:16px" hidden>확인</button>
+<button class="chip" id="loadretry" hidden>계정 불러오기 다시 시도</button> <button class="chip" id="loadexit" hidden>다른 계정으로 로그인</button><p class="hint" id="gmsg" role="status"></p>
+<p class="hint"><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> · <a href="location-terms.html" target="_blank" rel="noopener">위치기반서비스 이용약관</a> · 키·몸무게는 '내 정보'에서 쓸 때 따로 동의를 받아요.</p>
+</div></dialog>
+<dialog id="gm" aria-labelledby="gmtitle"><h3 id="gmtitle">BPM 가이드</h3><p class="hint" id="gh"></p><ul id="gl"></ul><button class="pri" id="cg" style="width:100%">확인</button></dialog>
 <script>
 // 추천 규칙 모음. 값과 이유는 CONFIG에만 두고, 화면 코드는 여기를 호출만 한다.
 (function (g) {
@@ -93,7 +250,7 @@ footer{font-size:13px;color:var(--sub);padding:8px 0 24px;line-height:1.6}footer
     minSpm: 140, maxSpm: 195,
     tolerance: 7,       // 목표 BPM 허용 오차. 너무 좁으면 후보가 거의 없음
     songMinutes: 3.5,   // 곡당 평균 길이(구간별 곡 수 계산용)
-    maxSongs: 12, analyzeLimit: 40, // 미리듣기 분석은 무거우므로 후보 수 제한
+    maxSongs: 12, showSongs: 10, perArtist: 2, jitter: 0.6, analyzeLimit: 40, // jitter: 추천마다 구성이 달라지게 점수에 더하는 무작위 값(0~0.6). BPM 허용 오차 안의 곡끼리만 섞임 // 미리듣기 분석은 무거우므로 후보 수 제한
     weights: { fit: 1, beat: 0.4 }, // beat: 야외 소음에서도 박자가 또렷한 곡 가점
     minPartLevel: 0.2,  // 30초 중 소리가 이 비율 밑으로 떨어지는 구간이 있으면 제외(무음·약한 인트로)
     rmsLow: 0.05, rmsHigh: 0.12,    // 에너지 구분 기준: 대략값, 실제 곡으로 조정 필요
@@ -101,8 +258,8 @@ footer{font-size:13px;color:var(--sub);padding:8px 0 24px;line-height:1.6}footer
   // off: 기준 케이던스에 더하거나 뺄 spm. segs: 구간 순서(워밍업→본운동→쿨다운)와 시간 비율(f)
   const PRESETS = {
     warmup:   { name: '워밍업',     desc: '몸을 깨우는 아주 가벼운 걷기·달리기', segs: [{ n: '워밍업', f: 1, off: -10 }] },
-    easy:     { name: '가볍게 조깅', desc: '옆 사람과 대화가 되는 편한 속도',   segs: [{ n: '워밍업', f: .15, off: -10 }, { n: '본운동', f: .7, off: 0 }, { n: '쿨다운', f: .15, off: -12 }] },
-    tempo:    { name: '템포런',     desc: '숨이 조금 찰 정도로 꾸준히 달리기',  segs: [{ n: '워밍업', f: .2, off: -10 }, { n: '본운동', f: .6, off: 8 }, { n: '쿨다운', f: .2, off: -12 }] },
+    // 빌드업: 예전 '가볍게 조깅'(대화 가능한 속도)과 '템포런'(숨이 조금 찬 속도)을 하나로 합침. 가볍게 시작해서 숨차게 이어 감
+    build:    { name: '빌드업',     tag: '가볍게→숨차게', desc: '대화가 되는 편한 속도로 시작해서, 후반에는 숨이 조금 찰 정도로 올려요', segs: [{ n: '워밍업', f: .15, off: -10 }, { n: '가볍게', f: .35, off: 0 }, { n: '숨차게', f: .35, off: 8 }, { n: '쿨다운', f: .15, off: -12 }] },
     interval: { name: '인터벌',     desc: '빠르게 달리고 천천히 쉬기를 반복',   segs: [{ n: '워밍업', f: .2, off: -10 }, { n: '본운동', f: .6, off: 14 }, { n: '쿨다운', f: .2, off: -12 }] },
     cooldown: { name: '쿨다운',     desc: '운동 뒤 심박을 내리는 천천히 걷기',  segs: [{ n: '쿨다운', f: 1, off: -14 }] },
   };
@@ -127,14 +284,26 @@ footer{font-size:13px;color:var(--sub);padding:8px 0 24px;line-height:1.6}footer
     return { m, score: (1 - m.diff / CONFIG.tolerance) * CONFIG.weights.fit + CONFIG.weights.beat * (s.beat || 0) };
   }
   const energyLabel = (rms) => (rms > 0 ? (rms < CONFIG.rmsLow ? '낮음' : rms < CONFIG.rmsHigh ? '보통' : '높음') : null);
-  function buildPlan(songs, segs, spm, minutes, all) {
+  function buildPlan(songs, segs, spm, minutes, all, cap) {
     const used = new Set(), out = { segs: [], noBpm: songs.filter((s) => !(s.bpm > 0)) };
-    let left = all ? Infinity : CONFIG.maxSongs;
-    for (const sg of segs) {
+    // cap: 화면에 보여 줄 최대 곡 수(구간 시간 비율대로 나눔). all: 제한 없이 전부
+    let left = cap || (all ? Infinity : CONFIG.maxSongs);
+    // cap 이 있으면 구간마다 최소 1곡씩, 합이 cap 을 넘으면 큰 구간부터 1곡씩 줄여서 모든 구간이 곡을 받게 함
+    const byArtist = new Map();
+    const alloc = cap ? segs.map((sg) => Math.max(1, Math.round(cap * sg.f))) : null;
+    while (alloc && alloc.reduce((x, y) => x + y, 0) > cap) { const i = alloc.indexOf(Math.max(...alloc)); if (alloc[i] <= 1) break; alloc[i]--; }
+    for (const [si, sg] of segs.entries()) {
       const target = targetBpm(spm, sg.off);
-      const want = all ? Infinity : Math.min(left, Math.max(1, Math.round(minutes * sg.f / CONFIG.songMinutes)));
-      const picks = songs.filter((s) => !used.has(s.id)).map((s) => ({ s, r: scoreSong(s, target) }))
-        .filter((x) => x.r).sort((a, b) => b.r.score - a.r.score).slice(0, want);
+      const want = cap ? Math.min(left, alloc[si]) : all ? Infinity : Math.min(left, Math.max(1, Math.round(minutes * sg.f / CONFIG.songMinutes)));
+      const cands = songs.filter((s) => !used.has(s.id)).map((s) => ({ s, r: scoreSong(s, target) })).filter((x) => x.r)
+        .map((x) => ({ ...x, k: x.r.score + (cap ? Math.random() * CONFIG.jitter : 0) })).sort((a, b) => b.k - a.k);
+      const picks = [];
+      for (const x of cands) { // cap 이 있으면 한 가수는 최대 perArtist 곡
+        if (picks.length >= want) break;
+        const ar = String(x.s.artist || '').split(/\s*(?:,|&)\s*/)[0].toLowerCase();
+        if (cap && (byArtist.get(ar) || 0) >= CONFIG.perArtist) continue;
+        byArtist.set(ar, (byArtist.get(ar) || 0) + 1); picks.push(x);
+      }
       picks.forEach((x) => used.add(x.s.id)); left -= picks.length;
       out.segs.push({ name: sg.n, off: sg.off, target, picks: picks.map((x) => ({ song: x.s, m: x.r.m })) });
     }
@@ -146,44 +315,65 @@ footer{font-size:13px;color:var(--sub);padding:8px 0 24px;line-height:1.6}footer
 
 </script>
 <script>
-const {CONFIG:C,PRESETS:P,cadenceFromPace,targetBpm,buildPlan}=RB;
+const {CONFIG:C,PRESETS:P,cadenceFromPace,targetBpm,buildPlan,scoreSong}=RB;
 const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const COUNTRY={kr:['한국',['k-pop','korean']],us:['미국',['pop','american']],jp:['일본',['j-pop','japanese']],gb:['영국',['uk pop','british']],any:['상관없음',['','']]};
 const GEN={fun:['신남','dance party upbeat'],calm:['잔잔한','chill acoustic'],sad:['슬픔','sad ballad'],love:['로맨스','love romantic'],happy:['행복','happy feel good'],energy:['에너지','energy workout'],room:['룸톤','lofi room'],any:['상관없음','running workout']};
 const CELEB=[{"who":"진선규","name":"뚝섬 가벼운 왕복","area":"한강","km":5,"form":"왕복","pts":[["영동대교 북단",37.533,127.06],["뚝섬한강공원",37.5283,127.07],["자양 강변",37.527,127.0834],["영동대교 북단",37.533,127.06]],"laps":1},{"who":"이시영","name":"잠실 서쪽 왕복","area":"한강","km":7,"form":"왕복","pts":[["잠실대교 남단",37.519,127.09],["잠실한강공원",37.518,127.083],["탄천 합류부",37.52,127.066],["영동대교 남단",37.525,127.057],["잠실대교 남단",37.519,127.09]],"laps":1},{"who":"고한민","name":"올림픽대교 방면 왕복","area":"한강","km":8,"form":"왕복","pts":[["탄천 합류부",37.52,127.066],["잠실한강공원",37.518,127.083],["잠실대교 남단",37.519,127.09],["올림픽대교 남단 강변",37.5249,127.105],["탄천 합류부",37.52,127.066]],"laps":1},{"who":"샤이니 민호","name":"반포·노들 서쪽 왕복","area":"한강","km":10,"form":"왕복","pts":[["잠원한강공원",37.5166,127.0091],["반포한강공원 세빛섬",37.5113,126.996],["노들섬",37.5175,126.958],["잠원한강공원",37.5166,127.0091]],"laps":1},{"who":"박보검","name":"한강대교·잠수교 순환","area":"한강","km":12,"form":"순환","pts":[["노들섬",37.5175,126.958],["한강대교 북단",37.525,126.962],["이촌한강공원",37.5172,126.9722],["잠수교",37.515,126.996],["반포한강공원 세빛섬",37.5113,126.996],["노들섬",37.5175,126.958]],"laps":1},{"who":"윤세아","name":"남산 순환로 왕복","area":"도심","km":7,"form":"왕복","pts":[["국립극장",37.552,127.002],["N서울타워",37.5512,126.9882],["남산도서관",37.5528,126.9818],["국립극장",37.552,127.002]],"laps":1},{"who":"박정민","name":"경복궁 돌담길 4바퀴","area":"도심","km":10,"form":"순환","pts":[["광화문",37.576,126.9768],["효자로",37.5757,126.9738],["청와대 앞",37.5845,126.9738],["신무문",37.585,126.9775],["삼청로",37.5815,126.9812],["동십자각",37.5758,126.98],["광화문",37.576,126.9768]],"laps":4},{"who":"임세미","name":"청계천 왕복","area":"도심","km":11,"form":"왕복","pts":[["청계광장",37.5693,126.9781],["청계천 중간",37.57,126.999],["고산자교",37.5718,127.031],["청계광장",37.5693,126.9781]],"laps":1}];
-const QUICK={'가볍게 30분':{type:'easy',mode:'pace',pace:6.5,min:30},'숨차게 달리기':{type:'interval',mode:'pace',pace:5.5,min:25}};
-const S=Object.assign({type:'easy',mode:'pace',pace:6.5,spm:165,min:30,country:'kr',genre:'energy',kmv:1,kmd:false},ld('rb.s')||{});
-const spm=()=>S.mode==='pace'?cadenceFromPace(S.pace):S.spm,main=k=>P[k].segs.reduce((a,s)=>s.f>a.f?s:a);
+const sessionKey='rb.t';
+let tok=ld(sessionKey), owner=null, pushT=null, sending=false, editVersion=0;
+const sameSession=token=>!!token && tok?.t===token && ld(sessionKey)?.t===token;
+const accountKey=k=>owner==null?null:'rb.account.'+owner+'.'+k;
+const readMine=k=>accountKey(k)?ld(accountKey(k)):null;
+function writeMine(k,v){if(accountKey(k)&&sameSession(tok?.t))sv(accountKey(k),v)}
+function clearSession(erase=false){
+ if(!sameSession(tok?.t))return;
+ if(erase && owner!=null)for(const k of ['days','settings','profile','pending'])localStorage.removeItem(accountKey(k));
+ clearTimeout(pushT);tok=null;owner=null;localStorage.removeItem(sessionKey);location.reload();
+}
+window.addEventListener('storage',e=>{if((e.key===null||e.key===sessionKey)&&ld(sessionKey)?.t!==tok?.t)location.reload()});
+const S=Object.assign({type:'build',mode:'pace',pace:6.5,spm:165,min:30,country:'kr',genre:'energy',kmv:1,kmd:false});
+let lastSettings={...S};
+function saveEditedSettings(){
+ if(owner==null||!sameSession(tok?.t))return;
+ const merged={...S,...readMine('settings')};
+ for(const key of Object.keys(S))if(S[key]!==lastSettings[key])merged[key]=S[key];
+ writeMine('settings',merged);lastSettings={...S};
+}
+if(!P[S.type])S.type='build'; // 예전 모드(가볍게 조깅·템포런) 저장값은 빌드업으로
+// 계정(선택): 토큰만 이 기기에 저장. 로그인하면 설정·달린 날짜를 서버와 맞춤
+const AUTH='https://cadence-auth.fare1451.workers.dev';
+const spm=()=>S.mode==='pace'?cadenceFromPace(S.pace):S.spm,main=k=>P[k].segs.reduce((a,s)=>s.f>a.f?s:a),tag=k=>P[k].tag||main(k).n;
+const rng=k=>{const t=[...new Set(P[k].segs.filter(x=>x.n!=='워밍업'&&x.n!=='쿨다운').map(x=>targetBpm(spm(),x.off)))];return t.length>1?Math.min(...t)+'→'+Math.max(...t):'~'+targetBpm(spm(),main(k).off)};
 const fp=p=>Math.floor(p)+"'"+String(Math.round((p%1)*60)).padStart(2,'0')+'"';
 function msg(t){const m=$('#msg');m.textContent=t||'';m.style.display=t?'block':'none';if(t)m.scrollIntoView({block:'center'})}
 // BPM 가이드: 앱 계산(core.js)과 같은 값을 현재 케이던스 기준으로 보여 줌
 $('#og').onclick=()=>{$('#gh').textContent=`지금 설정한 케이던스 ${spm()} spm 기준, 운동별 목표 BPM이에요.`;
- $('#gl').innerHTML=Object.entries(P).map(([k,v])=>`<li><b>${esc(v.name)}</b> · ${targetBpm(spm(),main(k).off)} BPM — ${esc(v.desc)}</li>`).join('');$('#gm').showModal()};
+ $('#gl').innerHTML=Object.entries(P).map(([k,v])=>`<li><b>${esc(v.name)}</b> · ${rng(k)} BPM — ${esc(v.desc)}</li>`).join('');$('#gm').showModal()};
 $('#cg').onclick=()=>$('#gm').close();$('#gm').onclick=e=>{if(e.target===$('#gm'))$('#gm').close()};
-function draw(){
- $('#types').innerHTML=Object.entries(P).map(([k,v])=>`<button class="mc" data-k="${k}" aria-pressed="${S.type===k}"><b>${esc(v.name)}</b><small>~${targetBpm(spm(),main(k).off)} BPM · ${esc(main(k).n)}</small></button>`).join('');
+function draw(changed=true){
+ $('#types').innerHTML=Object.entries(P).map(([k,v])=>`<button class="mc" data-k="${k}" aria-pressed="${S.type===k}"><b>${esc(v.name)}</b><small>${rng(k)} BPM · ${esc(tag(k))}</small></button>`).join('');
  $('#types').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.type=b.dataset.k;draw()});$('#tdesc').textContent=P[S.type].desc;
  $('#countries').innerHTML=Object.entries(COUNTRY).map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${S.country===k}">${v[0]}</button>`).join('');
- $('#countries').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.country=b.dataset.k;draw()});
+ $('#countries').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.country=b.dataset.k;draw();if(routes[curI])coursePl(routes[curI])});
  $('#genres').innerHTML=Object.entries(GEN).map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${S.genre===k}">${v[0]}</button>`).join('');
  $('#genres').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.genre=b.dataset.k;draw()});
- $('#quick').innerHTML=Object.keys(QUICK).map(k=>`<button class="chip" data-q="${k}">${k}</button>`).join('');$('#quick').querySelectorAll('button').forEach(b=>b.onclick=()=>{Object.assign(S,QUICK[b.dataset.q]);draw()});
  $('#kmv').innerHTML=[[.5,'500m마다'],[1,'1km마다'],[2,'2km마다']].map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${(S.kmv||1)===v}">${l}</button>`).join('');
  $('#kmv').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.kmv=+b.dataset.v;draw()});$('#kmd').checked=!!S.kmd;
  $('#m1').setAttribute('aria-pressed',S.mode==='pace');$('#m2').setAttribute('aria-pressed',S.mode==='spm');
  $('#val').textContent=S.mode==='pace'?fp(S.pace)+' /km':S.spm+' spm';$('#min').textContent=S.min+'분';
  $('#vhint').textContent=S.mode==='pace'?`이 페이스의 케이던스를 약 ${spm()} spm으로 계산했어요(대략값).`:'워치에 보이는 케이던스를 그대로 넣어 주세요.';
- const t=main(S.type),b=targetBpm(spm(),t.off);$('#tb').innerHTML=b+'<small>목표 BPM · '+esc(t.n)+'</small>';
- document.documentElement.style.setProperty('--beat',Math.max(.32,Math.min(1,60/b)).toFixed(2)+'s');sv('rb.s',S);if(!$('#course').hidden)drawKm()}
-$('#kmd').onchange=e=>{S.kmd=e.target.checked;sv('rb.s',S)};$('#m1').onclick=()=>{S.mode='pace';draw()};$('#m2').onclick=()=>{S.mode='spm';draw()};
+ const t=main(S.type),b=targetBpm(spm(),t.off);$('#tb').innerHTML=b+'<small>목표 BPM · '+esc(tag(S.type))+'</small>';
+ document.documentElement.style.setProperty('--beat',Math.max(.32,Math.min(1,60/b)).toFixed(2)+'s');if(changed && owner!=null){saveEditedSettings();push()};if(!$('#course').hidden)drawKm();window.ui&&ui()}
+$('#kmd').onchange=e=>{S.kmd=e.target.checked;draw()};$('#m1').onclick=()=>{S.mode='pace';draw()};$('#m2').onclick=()=>{S.mode='spm';draw()};
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s[0],d=b.dataset.s[1]==='+'?1:-1;
  if(k==='t')S.min=Math.min(120,Math.max(10,S.min+5*d));else if(S.mode==='pace')S.pace=Math.min(10,Math.max(3.5,S.pace-.25*d));else S.spm=Math.min(200,Math.max(130,S.spm+2*d));draw()});
 $('#ok').onchange=()=>$('#go').disabled=!$('#ok').checked;
 function jsonp(url,ms=7000){return new Promise(res=>{const cb='__jp'+Date.now()+Math.floor(Math.random()*1e6),s=document.createElement('script');
  const fin=x=>{clearTimeout(t);window[cb]=()=>{};s.remove();res(x)},t=setTimeout(()=>fin(null),ms);window[cb]=d=>fin(d||null);s.onerror=()=>fin(null);
  s.src=url+(url.includes('?')?'&':'?')+'callback='+cb;document.head.appendChild(s)})}
-// BPM: GetSongBPM 값을 먼저 씀(CADENCE 서버 경유, 키는 서버에만). 없으면 기기 안에서 미리듣기 30초를 분석한 '추정값'을 쓰고 화면에 추정이라고 표시함
+// BPM: GetSongBPM → ReccoBeats 값을 먼저 씀(CADENCE 서버 경유, 키는 서버에만). 없으면 기기 안에서 미리듣기 30초를 분석한 '추정값'을 쓰고 화면에 추정이라고 표시함
 async function analyze(url){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!url)return null;const r=await fetch(url);if(!r.ok)return null;
  const ctx=new AC(),au=await ctx.decodeAudioData(await r.arrayBuffer());ctx.close&&ctx.close();
  const x=au.getChannelData(0),sr=au.sampleRate,hop=512,n=Math.floor(x.length/hop),env=new Float32Array(n);
@@ -196,100 +386,243 @@ async function analyze(url){try{const AC=window.AudioContext||window.webkitAudio
  return{bpm:Math.round(bpm)}}catch{return null}}
 async function getBpm(t,a){try{const r=await fetch(`${PROXY}/bpm?title=${encodeURIComponent(t)}&artist=${encodeURIComponent(a)}`);const d=await r.json().catch(()=>({}));
  return r.ok?d:{found:false,bpm:null,reason:d.reason||'error'}}catch{return{found:false,bpm:null,reason:'network'}}}
-let songs=[],bpmOff=false;
-async function go(){msg('');$('#go').disabled=true;$('#go').textContent='곡 찾는 중…';
- try{const seen=new Set(),pool=[];
+// 예비 곡 검색: Deezer 공개 플레이리스트(브라우저에서 직접, JSONP). 검색어로 플레이리스트를 찾아 30초 미리듣기가 있는 곡만
+async function dzSongs(term){const out=[],seen=new Set();
+ // 검색어가 길면 엉뚱한 플레이리스트가 나와서 앞 두 단어만(예: "k-pop energy"), 없으면 첫 단어만
+ const w=term.split(' ').filter(Boolean),pq=q=>jsonp('https://api.deezer.com/search/playlist?output=jsonp&limit=5&q='+encodeURIComponent(q),8000);
+ let pl=await pq(w.slice(0,2).join(' '));if(!(pl&&pl.data&&pl.data.length)&&w.length>1)pl=await pq(w[0]);
+ for(const p of ((pl&&pl.data)||[]).filter(p=>p&&p.id&&(p.nb_tracks||0)>=15).slice(0,3)){
+  const tr=await jsonp(`https://api.deezer.com/playlist/${encodeURIComponent(p.id)}/tracks?output=jsonp&limit=80`,8000);
+  for(const x of (tr&&tr.data)||[]){if(!x||!x.id||!x.preview||seen.has(x.id))continue;seen.add(x.id);
+   out.push({trackId:'dz'+x.id,trackName:String(x.title||''),artistName:String((x.artist&&x.artist.name)||''),artworkUrl100:(x.album&&(x.album.cover_medium||x.album.cover))||'',previewUrl:x.preview,trackTimeMillis:(Number(x.duration)||0)*1000,trackViewUrl:x.link||'https://www.deezer.com',source:'Deezer'})}
+  if(out.length>=30)break}
+ return{results:out}}
+let songs=[],songsCountry=null,recommendationRequest=0;
+// 분위기(장르 버튼) → Spotify 곡의 분위기 값(ReccoBeats, 0~1) 조건. 대략적인 기준이라 맞는 곡이 적으면 조건 없이 씀
+const MOOD={fun:f=>f.dance>=.65&&f.energy>=.6,calm:f=>f.energy<=.55||f.acoustic>=.5,sad:f=>f.valence<=.4,love:f=>f.energy<=.7&&f.valence>=.3,happy:f=>f.valence>=.6,energy:f=>f.energy>=.75,room:f=>f.energy<=.5,any:()=>true};
+// 가수 12명 묶음을 무작위로 골라 씀(묶음 번호는 서버가 묶음 수로 나눈 나머지로 바꿈) → 매번 다른 가수들
+// 묶음 하나(가수 12명)에 BPM 확인된 곡이 보통 100곡 넘게 있어서 하나씩 차례로 부르고, 충분하면 멈춤(한꺼번에 부르면 Spotify 한도에 걸림)
+// 상관없음: 한국 묶음 하나 + 다른 나라 묶음 하나
+async function spSongs(country,genre,current){try{const cs=country==='any'?['kr',['us','gb','jp'][Math.floor(Math.random()*3)]]:[country,country,country],need=country==='any'?999:80;
+ const seen=new Set(),all=[];
+ for(const c of cs){if(!current())return null;const res=await fetch(`${PROXY}/splist?country=${encodeURIComponent(c)}&part=${Math.floor(Math.random()*1000)}`).catch(()=>null);
+  if(!res||res.status===429)break;const d=res.ok?await res.json().catch(()=>null):null;
+  for(const x of (d&&d.results)||[])if(x&&x.id&&x.bpm>0&&!seen.has(x.id)){seen.add(x.id);all.push(x)}if(all.length>=need)break}
+ if(!all.length)return null;
+ const ok=MOOD[genre]||MOOD.any,m=all.filter(ok),use=m.length>=25?m:all;
+ for(let i=use.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[use[i],use[j]]=[use[j],use[i]]} // 매번 같은 곡만 나오지 않게 섞음
+ const mk=x=>({id:x.id,title:x.title,artist:x.artist,img:x.img,dur:x.dur,isrc:x.isrc,prev:'',bpm:x.bpm,energy:x.energy,valence:x.valence,dance:x.dance,acoustic:x.acoustic,src:'https://reccobeats.com',srcn:'ReccoBeats',link:'https://open.spotify.com/track/'+x.id,via:'Spotify'});return{mood:use===m,list:use.map(mk),all:all.map(mk)}}catch{return null}}
+async function go(){const country=S.country,genre=S.genre,request=++recommendationRequest;
+ const current=()=>recommendationRequest===request&&country===S.country&&genre===S.genre;
+ msg('');$('#go').disabled=true;$('#go').textContent='곡 찾는 중…';
+ try{const sp=await spSongs(country,genre,current);if(!current())return;if(sp){songsCountry=country;songs=sp.list;if(!sp.mood&&S.genre!=='any')msg('고른 분위기에 맞는 곡이 적어서 분위기 조건 없이 골랐어요.');show();return}
+  const seen=new Set(),pool=[];
   const cq=(COUNTRY[S.country]||COUNTRY.kr)[1],gq=(GEN[S.genre]||GEN.energy)[1],g1=gq.split(' ')[0];
   for(const term of [...new Set([`${cq[0]} ${gq}`.trim(),`${cq[1]} ${g1}`.trim()])]){
-   const d=await jsonp('https://itunes.apple.com/search?country=us&media=music&entity=song&limit=40&term='+encodeURIComponent(term));
-   (d&&d.results||[]).forEach(r=>{if(r.previewUrl&&!seen.has(r.trackId)){seen.add(r.trackId);pool.push({id:r.trackId,title:r.trackName,artist:r.artistName,img:r.artworkUrl100,prev:r.previewUrl,link:r.trackViewUrl})}})}
+   // 1) Apple 곡 검색(브라우저에서 직접). 2) 막히면 1.5초 뒤 한 번 더. 3) 그래도 안 되면 Deezer 공개 플레이리스트(브라우저에서 직접) 4) 마지막으로 CADENCE 서버 경유 Deezer
+   const ap='https://itunes.apple.com/search?country=us&media=music&entity=song&limit=40&term='+encodeURIComponent(term),ok=x=>x&&x.results&&x.results.length;
+   if(!current())return;let d=await jsonp(ap,8000);if(!current())return;
+   if(!ok(d)){await new Promise(z=>setTimeout(z,1500));if(!current())return;d=await jsonp(ap,10000);if(!current())return}
+   if(!ok(d)){d=await dzSongs(term);if(!current())return}
+   if(!ok(d))d=await fetch(`${PROXY}/songs?term=${encodeURIComponent(term)}`).then(r=>r.ok?r.json():null).catch(()=>null);
+   (d&&d.results||[]).forEach(r=>{if(r.previewUrl&&!seen.has(r.trackId)){seen.add(r.trackId);pool.push({id:r.trackId,title:r.trackName,artist:r.artistName,img:r.artworkUrl100,prev:r.previewUrl,link:r.trackViewUrl,dur:Number(r.trackTimeMillis)||0,via:r.source==='Deezer'?'Deezer':'Apple'})}})}
+  if(!current())return;
   if(!pool.length){msg('곡을 찾지 못했어요. 인터넷 연결을 확인하거나 장르를 바꿔 다시 시도해 주세요.');return}
-  songs=pool.slice(0,C.analyzeLimit);let i=0,done=0;const why=new Set();
-  await Promise.all([0,1,2].map(async()=>{while(i<songs.length){const s=songs[i++],b=why.has('not_configured')?{reason:'not_configured'}:await getBpm(s.title,s.artist);
-   if(b&&b.found&&b.bpm>0){s.bpm=b.bpm;s.src=(b.source&&b.source.url)||'https://getsongbpm.com'}else{why.add(b&&b.reason);const e=await analyze(s.prev);if(e&&e.bpm>0){s.bpm=e.bpm;s.est=true}}$('#go').textContent=`BPM 확인 중 ${++done}/${songs.length}`}}));
-  bpmOff=why.has('not_configured');
+  const candidates=pool.slice(0,C.analyzeLimit);let i=0,done=0;const why=new Set();
+  await Promise.all([0,1,2].map(async()=>{while(current()&&i<candidates.length){const s=candidates[i++],b=why.has('not_configured')?{reason:'not_configured'}:await getBpm(s.title,s.artist);
+   if(!current())return;
+   if(b&&b.found&&b.bpm>0){s.bpm=b.bpm;s.src=(b.source&&b.source.url)||'https://getsongbpm.com';s.srcn=(b.source&&b.source.name)||'GetSongBPM'}else{why.add(b&&b.reason);const e=await analyze(s.prev);if(e&&e.bpm>0){s.bpm=e.bpm;s.est=true}}if(!current())return;$('#go').textContent=`BPM 확인 중 ${++done}/${candidates.length}`}}));
+  if(!current())return;songsCountry=country;songs=candidates;
   if(songs.length&&songs.every(s=>!(s.bpm>0)))msg('이 기기에서는 BPM을 확인하지 못했어요. 다른 브라우저로 시도해 주세요.');
-  show()}finally{$('#go').disabled=!$('#ok').checked;$('#go').textContent='트랙 추천 받기'}}
+  show()}finally{if(request===recommendationRequest){$('#go').disabled=!$('#ok').checked;$('#go').textContent=songs.length?'다시 뽑기 ↻':'곡 추천 받기'}}}
 $('#go').onclick=go;
-function show(){const plan=buildPlan(songs,P[S.type].segs,spm(),S.min,true),mx=Math.max(...plan.segs.map(s=>s.target)),got=plan.segs.reduce((a,s)=>a+s.picks.length,0);
+function show(pl){const plan=pl||buildPlan(songs,P[S.type].segs,spm(),S.min,true,C.showSongs),mx=Math.max(...plan.segs.map(s=>s.target)),got=plan.segs.reduce((a,s)=>a+s.picks.length,0);
  $('#res').hidden=false;
  $('#curve').innerHTML=plan.segs.map(s=>`<div style="height:${38+62*s.target/mx}%">${esc(s.name)}<br>${s.target}</div>`).join('');
  $('#songs').innerHTML=(got?'':'<p class="hint">목표 BPM에 맞는 곡을 찾지 못했어요. 장르를 바꾸거나 케이던스를 조금 조정해 보세요.</p>')+plan.segs.filter(s=>s.picks.length).map(s=>`<div class="sl"><span>${esc(s.name)}</span><span>목표 ${s.target} BPM</span></div>`+s.picks.map(({song:k,m})=>
   `<div class="song"><img src="${esc(k.img)}" alt="" loading="lazy"><div class="t"><b>${esc(k.title)}</b><span class="a">${esc(k.artist)}</span>
   <div class="bd"><span class="bpm">${k.est?'약 ':''}${k.bpm} BPM${k.est?' (추정)':''}${m.label?' · '+esc(m.label):''}</span></div>
-  <div class="src">${k.est?'BPM 출처: 미리듣기 30초 자동 분석(추정값, 실제와 다를 수 있음)':`BPM 출처: <a href="${esc(k.src)}" target="_blank" rel="noopener">GetSongBPM</a>`}</div></div>
-  <div class="ac"><label class="pk"><input type="checkbox" class="sel" data-p="${esc(k.prev)}" data-t="${esc(k.title)}" data-a="${esc(k.artist)}" checked> 담기</label><button data-p="${esc(k.prev)}">▶ 30초</button><a href="${esc(k.link)}" target="_blank" rel="noopener">Apple ↗</a></div></div>`).join('')).join('')
+  <div class="src">${k.est?'BPM 출처: 미리듣기 30초 자동 분석(추정값, 실제와 다를 수 있음)':`BPM 출처: <a href="${esc(k.src||k.link)}" target="_blank" rel="noopener">${esc(k.srcn||'GetSongBPM')}</a>`}</div></div>
+  <div class="ac"><label class="pk"><input type="checkbox" class="sel" data-p="${esc(k.prev)}" data-i="${esc(k.isrc||'')}" data-s="${esc(k.via==='Spotify'?k.id:'')}" data-t="${esc(k.title)}" data-a="${esc(k.artist)}" data-img="${esc(k.img)}" data-b="${k.bpm}" data-d="${k.dur||0}" checked> 담기</label><button data-p="${esc(k.prev)}" data-i="${esc(k.isrc||'')}" data-s="${esc(k.via==='Spotify'?k.id:'')}" data-t="${esc(k.title)}" data-a="${esc(k.artist)}" data-img="${esc(k.img)}" data-b="${k.bpm}">▶ 30초</button><a href="${esc(k.link)}" target="_blank" rel="noopener">${k.via==='Spotify'?'Spotify에서 듣기':k.via==='Deezer'?'Deezer':'Apple'} ↗</a></div></div>`).join('')).join('')
   +(plan.noBpm.length?`<p class="hint">BPM 정보 없음: ${plan.noBpm.length}곡은 BPM을 확인하지 못해 제외했어요.</p>`:'');
- document.querySelectorAll('button[data-p]').forEach(b=>b.onclick=()=>play(b.dataset.p));$('#res').scrollIntoView({behavior:'smooth'})}
-const au=new Audio();au.volume=ld('rb.v')??.6;$('#vol').value=au.volume;$('#vol').oninput=e=>{au.volume=+e.target.value;sv('rb.v',au.volume)};
+ document.querySelectorAll('button[data-p]').forEach(b=>b.onclick=async()=>{const request=++playbackRequest,u=await prevOf(b);if(request!==playbackRequest)return;if(u){if(act==='pv'&&au.src===u&&!au.paused){au.pause();return}startNativeQueue([{...b.dataset,u}],'pv');return}
+  if(b.dataset.s&&$('#oksp').checked){au.pause();sq=[{t:b.dataset.t,a:b.dataset.a,s:b.dataset.s,img:b.dataset.img,b:b.dataset.b}];sfound=0;act='sp';dockOpen();spPlay(0);return}
+  if(b.dataset.s){jit('sp',()=>b.click());return}
+  b.disabled=true;b.textContent='미리 듣기 없음'});npFirst()}
+const au=document.createElement('audio');au.preload='metadata';document.body.append(au);au.volume=ld('rb.v')??.6;$('#vol').value=au.volume;$('#vol').oninput=e=>{au.volume=+e.target.value;sv('rb.v',au.volume)};
 au.addEventListener('play',()=>$('#eq').classList.add('on'));['pause','ended'].forEach(e=>au.addEventListener(e,()=>$('#eq').classList.remove('on')));
-function play(u){if(!au.paused&&au.src===u){au.pause();return}au.src=u;au.play().catch(()=>msg('재생하지 못했어요. 화면을 한 번 누른 뒤 다시 시도해 주세요.'))}
-$('#chain').onclick=()=>{const q=[...document.querySelectorAll('input.sel:checked')].map(b=>b.dataset.p);if(!q.length){msg('들을 곡을 "담기"로 먼저 골라 주세요.');return}msg('');let i=0;au.onended=()=>{if(++i<q.length)play(q[i]);else au.onended=null};play(q[0])};
+// Spotify 곡은 미리 듣기 주소가 없어서, 누를 때 곡 고유번호(ISRC)로 Deezer 미리 듣기를 찾음(브라우저에서 직접). 같은 녹음이라 같은 곡
+const PV=new Map();
+// ISRC 로 없으면 Deezer 에서 '가수 + 제목'으로 찾되, 제목·가수가 같은 곡만 씀(비슷한 다른 곡을 틀지 않음)
+const nz=t=>String(t||'').normalize('NFKC').toLowerCase().replace(/[\(\[]\s*(feat|ft|with)\.?\s[^\)\]]*[\)\]]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
+const okUrl=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';
+async function prevOf(el){if(el.dataset.p)return el.dataset.p;const i=el.dataset.i,t=el.dataset.t||'',a=el.dataset.a||'',key=i||('t|'+nz(t)+'|'+nz(a));if(!key||key==='t||')return'';
+ if(!PV.has(key)){let u='';
+  if(/^[A-Z0-9]{12}$/.test(i||'')){const d=await jsonp('https://api.deezer.com/track/isrc:'+i+'?output=jsonp',8000);u=okUrl(d&&d.preview)}
+  if(!u&&t&&a){const first=a.split(/\s*(?:,|&)\s*/)[0],d=await jsonp('https://api.deezer.com/search?output=jsonp&limit=10&q='+encodeURIComponent(`artist:"${first}" track:"${t}"`),8000);
+   const hit=((d&&d.data)||[]).find(x=>x&&nz(x.title)===nz(t)&&x.artist&&(nz(x.artist.name).includes(nz(first))||nz(first).includes(nz(x.artist.name))));u=okUrl(hit&&hit.preview)}
+  PV.set(key,u)}
+ return PV.get(key)}
+let cq=[],ci=0, nativeKind='pv', playbackRequest=0;
+function isNative(){return act==='pv'||act==='file'}
+function clearQueue(){
+ au.onended=null;
+ for(const item of cq)if(item.local)URL.revokeObjectURL(item.u);
+ cq=[];ci=0;
+}
+function playNative(){
+ const source=au.src;
+ return au.play().catch(e=>{if(au.src===source&&e.name!=='AbortError')msg('이 곡을 재생할 수 없어요. 재생 버튼이나 다음 곡을 눌러 주세요.')});
+}
+function cqPlay(i){
+ if(i<0||i>=cq.length)return;
+ const item=cq[i];ci=i;
+ npSet(item,nativeKind);
+ au.src=item.u;playNative();
+}
+function startNativeQueue(items,kind){
+ if(!items.length)return;
+ playbackRequest++;pauseAll();$('#spx').click();$('#ytbox').hidden=true;
+ clearQueue();cq=items;nativeKind=kind;
+ au.onended=()=>{if(!isNative())return;if(ci+1<cq.length)cqPlay(ci+1);else npState(false)};
+ if(kind==='pv'){S.src='pv';saveEditedSettings()}
+ cqPlay(0);ui();
+}
+$('#chain').onclick=async()=>{
+ const request=++playbackRequest,els=[...document.querySelectorAll('input.sel:checked')];
+ const urls=await Promise.all(els.map(prevOf));
+ if(request!==playbackRequest)return;
+ const items=els.map((el,i)=>({...el.dataset,u:urls[i]})).filter(item=>item.u);
+ if(!items.length){msg('미리 듣기가 있는 곡을 담거나 내 음악 파일을 선택해 주세요.');return}
+ msg('');startNativeQueue(items,'pv');
+};
+$('#pickaudio').onclick=()=>$('#audiofiles').click();
+$('#audiofiles').onchange=e=>{
+ const items=Array.from(e.target.files,file=>({t:file.name.replace(/\.[^.]+$/,''),a:'내 음악',local:true,u:URL.createObjectURL(file)}));
+ e.target.value='';startNativeQueue(items,'file');
+};
+au.addEventListener('error',()=>{if(isNative())msg('파일 형식이나 연결을 확인하고 다음 곡을 선택해 주세요.')});
 // ───────── 코스 따라 달리기: 위치는 이 기기 화면(메모리)에서만 쓰고 저장·전송하지 않음 ─────────
 let wid=null,wl=null,rp=null,rd=0,rt0=0,rnext=1,me=null,rdone=false,lastOff=0,tick=null;
 const hav=(a,b,c,d)=>{const r=x=>x*Math.PI/180,R=6371000,x=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 function dPath(la,ln,path){const k=Math.cos(la*Math.PI/180),m=111320;let best=1e9;for(let i=1;i<path.length;i++){const ax=(path[i-1][1]-ln)*k*m,ay=(path[i-1][0]-la)*m,bx=(path[i][1]-ln)*k*m,by=(path[i][0]-la)*m,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L)):0;best=Math.min(best,Math.hypot(ax+t*dx,ay+t*dy))}return best}
-const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';speechSynthesis.speak(u)}catch{}};
+const say=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';speechSynthesis.speak(u)}catch{}}; // 안내가 겹치면 차례로 말함(앞 안내를 끊지 않음)
+// 길 안내: 경로 위 진행 위치(pidx)를 따라가며 다음 방향 전환까지 남은 거리를 계산. 전부 기기 안에서만
+let cum=[],pidx=0,tdone=new Set(),follow=true,passed=null,celebI=null,dragHook=false,sayQ=Promise.resolve(); // sayQ: 거리 안내가 순서대로 나오게
+const TURN={0:['⬅️','좌회전','좌회전하세요'],1:['➡️','우회전','우회전하세요'],2:['↩️','크게 좌회전','크게 좌회전하세요'],3:['↪️','크게 우회전','크게 우회전하세요'],4:['↖️','왼쪽 방향','왼쪽 방향으로 가세요'],5:['↗️','오른쪽 방향','오른쪽 방향으로 가세요'],7:['🔄','회전교차로 진입','회전교차로로 들어가세요'],8:['🔄','회전교차로에서 나가기','회전교차로에서 나가세요'],9:['⤴️','유턴','유턴하세요'],10:['🏁','코스 끝',''],12:['↖️','왼쪽 길 유지','왼쪽 길로 계속 가세요'],13:['↗️','오른쪽 길 유지','오른쪽 길로 계속 가세요']};
+const dsay=m=>m<1000?Math.max(100,Math.round(m/100)*100)+'미터':(Math.round(m/100)/10)+'킬로미터';
+const dshow=m=>m<1000?Math.round(m/10)*10+'m':(m/1000).toFixed(1)+'km';
+function prep(c){cum=[0];for(let i=1;i<c.path.length;i++)cum.push(cum[i-1]+hav(c.path[i-1][0],c.path[i-1][1],c.path[i][0],c.path[i][1]));pidx=0;tdone=new Set()}
+function nearIdx(la,ln,path){let b=pidx,bd=1e9;const hi=Math.min(path.length-1,pidx+80);for(let i=Math.max(0,pidx-3);i<=hi;i++){const d=hav(la,ln,path[i][0],path[i][1]);if(d<bd){bd=d;b=i}}
+ if(b>=path.length-3&&hav(la,ln,path[0][0],path[0][1])<30){tdone=new Set();return 0}return b} // 여러 바퀴 코스: 출발점에 돌아오면 처음부터
+// '지금 어디쯤': 추천 코스면 가까운 명소 이름, 아니면 네이버 지도로 동네 이름(2초 안에 못 찾으면 생략)
+function where(la,ln){const cb=celebI!==null&&CELEB[celebI];if(cb){let b='',bd=400;for(const p of cb.pts){const d=hav(la,ln,p[1],p[2]);if(d<bd){bd=d;b=p[0]}}if(b)return Promise.resolve(b)}
+ return new Promise(res=>{const t=setTimeout(()=>res(''),2000);try{naver.maps.Service.reverseGeocode({coords:new naver.maps.LatLng(la,ln),orders:'legalcode'},(st,r)=>{clearTimeout(t);const g=st===200&&r.v2&&r.v2.results&&r.v2.results[0];res(g?g.region.area3.name:'')})}catch{clearTimeout(t);res('')}})}
+function navStep(la,ln,c0){if(c0.approx||!cum.length){$('#nav').hidden=true;return}pidx=nearIdx(la,ln,c0.path);
+ if(passed)passed.setPath(c0.path.slice(0,pidx+1).map(p=>new naver.maps.LatLng(p[0],p[1])));
+ const nx=(c0.turns||[]).find(t=>t.at>pidx&&!tdone.has(t.at));if(!nx){$('#nav').hidden=true;return}
+ const dist=Math.max(0,cum[nx.at]-cum[pidx]),[ic,tx,sp]=TURN[nx.t]||['⬆️','방향 바꾸기','방향을 바꾸세요'];$('#nav').hidden=false;$('#nav').textContent=`${ic} ${dshow(dist)} 앞 ${tx}${nx.n?' · '+nx.n:''}`;
+ if(dist<=40){tdone.add(nx.at);if(sp){say(`${Math.max(10,Math.round(dist/10)*10)}미터 앞에서 ${sp}.`);buzz()}}}
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(200)}catch{}};
 const fmtT=s=>Math.floor(s/60)+'분 '+String(Math.round(s%60)).padStart(2,'0')+'초';
 const spPace=p=>Math.floor(p)+'분 '+Math.round((p%1)*60)+'초';
-function hud(){const el=(Date.now()-rt0)/1000,c=routes[curI];$('#rstat').textContent=`${(rd/1000).toFixed(2)} km · ${fmtT(el)}`;const w=(prof()||{}).w,kc=w&&rd>50?` · 약 ${Math.round(w*rd/1000*1.036)}kcal(추정)`:'';
+function hud(){ringUp();const el=(Date.now()-rt0)/1000,c=routes[curI];$('#rstat').textContent=`${(rd/1000).toFixed(2)} km · ${fmtT(el)}`;const w=(prof()||{}).w,kc=w&&rd>50?` · 약 ${Math.round(w*rd/1000*1.036)}kcal(추정)`:'';
  $('#rsub').textContent=`평균 페이스 ${rd>50?fp(el/60/(rd/1000))+'/km':'–'} · 코스 ${c.km}km 중 ${Math.min(100,Math.round(rd/10/c.km))}%${kc}`}
 function onPos(p){const la=p.coords.latitude,ln=p.coords.longitude,ac=p.coords.accuracy,c=new naver.maps.LatLng(la,ln);
  if(!me)me=new naver.maps.Marker({position:c,map,icon:{content:'<div style="width:18px;height:18px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 0 0 3px rgba(10,132,255,.35)"></div>',anchor:new naver.maps.Point(12,12)}});else me.setPosition(c);
- map.setCenter(c);
+ if(follow)map.setCenter(c);
  if(ac>40){$('#rsub').textContent='GPS 신호가 약해요. 하늘이 트인 곳으로 가면 정확해져요.';return}
  if(!rp)rp={la,ln,t:p.timestamp};else{const d=hav(rp.la,rp.ln,la,ln),dt=(p.timestamp-rp.t)/1000;if(d>=4){if(dt>0&&d/dt<8)rd+=d;rp={la,ln,t:p.timestamp}}}
  const el=(Date.now()-rt0)/1000;
  const st=S.kmv||1;while(rd>=rnext*st*1000){const pc=el/60/(rd/1000),d=rnext*st,w=Math.floor(d),h=Math.round((d-w)*1000);
-  const ds=w===0?`${h}미터`:h?`${w}킬로미터 ${h}미터`:`${w}킬로미터`;say(S.kmd?`${ds}. 평균 페이스 킬로미터당 ${spPace(pc)}. 경과 시간 ${fmtT(el)}.`:ds);buzz();rnext++}
- const c0=routes[curI];
+  const ds=w===0?`${h}미터`:h?`${w}킬로미터 ${h}미터`:`${w}킬로미터`,cr=routes[curI],left=cr?cr.km*1000-rd:0,pct=cr?Math.min(100,Math.round(rd/10/cr.km)):0;
+  const base=`${ds} 왔어요.`+(left>=100?` 남은 거리 ${dsay(left)}, 전체의 ${pct}퍼센트예요.`:'')+(S.kmd?` 평균 페이스 킬로미터당 ${spPace(pc)}. 경과 시간 ${fmtT(el)}.`:'');
+  const L=la,N=ln;sayQ=sayQ.then(()=>where(L,N)).then(x=>say(base+(x?` 지금 ${x} 근처예요.`:'')));buzz();rnext++}
+ const c0=routes[curI];navStep(la,ln,c0);
  if(!c0.approx&&dPath(la,ln,c0.path)>50&&Date.now()-lastOff>30000){lastOff=Date.now();say('코스에서 벗어났어요.');buzz()}
  if(!rdone&&rd>=c0.km*1000*.98){rdone=true;say('목표 거리를 달렸어요. 수고하셨어요.');buzz()}
  hud()}
 async function runStart(){if(!routes[curI]||!navigator.geolocation){msg('이 기기에서는 위치 따라가기를 쓸 수 없어요.');return}
- msg('');rp=null;rd=0;rnext=1;rdone=false;lastOff=0;rt0=Date.now();say('달리기를 시작합니다.');
+ msg('');rp=null;rd=0;rnext=1;rdone=false;lastOff=0;rt0=Date.now();say('달리기를 시작합니다. 지도가 내 위치를 따라가요.');
+ prep(routes[curI]);follow=true;$('#recenter').hidden=true;$('#nav').hidden=true;if(passed)passed.setMap(null);passed=new naver.maps.Polyline({map,path:[],strokeColor:'#8a8f93',strokeWeight:7,strokeOpacity:.9});map.setZoom(17);
+ if(!dragHook){dragHook=true;naver.maps.Event.addListener(map,'dragstart',()=>{if(wid!==null){follow=false;$('#recenter').hidden=false}})}
  wid=navigator.geolocation.watchPosition(onPos,e=>{msg(e.code===1?'위치 권한이 필요해요. 브라우저 설정에서 허용해 주세요.':'위치를 읽지 못했어요. 잠시 후 다시 시도해 주세요.');if(e.code===1)runStop(true)},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
  try{wl=await navigator.wakeLock.request('screen')}catch{}
  tick=setInterval(()=>{if(routes[curI])hud()},1000);
- $('#runstart').hidden=true;$('#okrun').parentElement.hidden=true;$('#runhud').hidden=false;$('#map').style.height='55vh';$('#map').scrollIntoView({block:'start'});hud()}
+ $('#runstart').hidden=true;$('#runhud').hidden=false;$('#map').style.height='40vh';$('#map').scrollIntoView({block:'start'});hud()}
 function runStop(quiet){if(wid!==null){navigator.geolocation.clearWatch(wid);wid=null}clearInterval(tick);try{wl&&wl.release()}catch{}wl=null;try{speechSynthesis.cancel()}catch{}
- if(me){me.setMap(null);me=null}rp=null;$('#map').style.height='';$('#runstart').hidden=false;$('#okrun').parentElement.hidden=false;
+ if(me){me.setMap(null);me=null}if(passed){passed.setMap(null);passed=null}$('#nav').hidden=true;$('#recenter').hidden=true;rp=null;$('#map').style.height='';$('#runstart').hidden=false;
  if(!quiet)$('#rsub').textContent+=' · 종료했어요. 기록은 저장하지 않아요(원하면 아래 \'오늘 달렸어요\'를 눌러요).'}
-$('#okrun').onchange=e=>$('#runstart').disabled=!e.target.checked;$('#runstart').onclick=runStart;$('#runstop').onclick=()=>runStop(false);
+$('#okrun').onchange=e=>{const c=CONS();c.run=e.target.checked;sv('rb.c',c);applyCons()};$('#okyt').onchange=e=>{const c=CONS();c.yt=e.target.checked;sv('rb.c',c);applyCons()};$('#oksp').onchange=e=>{const c=CONS();c.sp=e.target.checked;sv('rb.c',c);applyCons()};$('#runstart').onclick=runStart;$('#recenter').onclick=()=>{follow=true;$('#recenter').hidden=true;if(me)map.setCenter(me.getPosition())};
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&wid!==null){try{wl=await navigator.wakeLock.request('screen')}catch{}}});
 
 // ───────── 풀버전 재생(YouTube 플레이어) ─────────
-let yq=[],yi=0,yp=null,yready=null;
+let yq=[],yi=0,yp=null,yready=null,yfound=0;
 function ytLoad(){return yready||(yready=new Promise((ok,no)=>{if(window.YT&&YT.Player)return ok();window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{yready=null;no()};document.head.appendChild(s)}))}
-async function ytFind(t,a){try{const r=await fetch(`${PROXY}/yt?title=${encodeURIComponent(t)}&artist=${encodeURIComponent(a)}`);return await r.json().catch(()=>({}))}catch{return{}}}
-async function ytPlay(i){if(i<0||i>=yq.length){if(i>=yq.length)$('#ytnow').textContent='고른 곡을 모두 들었어요.';return}
- yi=i;const k=yq[i];$('#ytnow').textContent=`영상 찾는 중… ${k.t}`;const d=await ytFind(k.t,k.a);
- if(!d.found){if(d.reason==='not_configured'){msg('풀버전 재생 준비가 아직 안 됐어요(서버에 YouTube 키 필요).');return}if(d.reason==='busy'){msg('YouTube 검색 한도에 걸렸어요. 잠시 후 다시 시도해 주세요.');return}return ytPlay(i+1)}
+async function ytFind(t,a){try{const r=await fetch(`${PROXY}/yt?title=${encodeURIComponent(t)}&artist=${encodeURIComponent(a)}`),d=await r.json().catch(()=>({}));
+ if(r.status===404)return{found:false,reason:'not_configured'}; // 서버가 옛 버전이면 /yt 자체가 없음
+ return d}catch{return{found:false,reason:'network'}}}
+async function ytPlay(i){if(i<0||i>=yq.length){if(i>=yq.length){$('#ytnow').textContent=yfound?'고른 곡을 모두 들었어요.':'';if(!yfound)msg('고른 곡의 영상을 하나도 찾지 못했어요. 다른 곡을 담아 다시 시도해 주세요.')}return}
+ yi=i;const k=yq[i];npSet(k,'yt');$('#ytnow').textContent=`영상 찾는 중… ${k.t}`;const d=await ytFind(k.t,k.a);if(act!=='yt'||yq[yi]!==k)return;
+ if(!d.found){if(d.reason==='not_configured'){msg('풀버전 재생 준비가 아직 안 됐어요(서버에 YouTube 키 필요).');return}if(d.reason==='busy'){msg('YouTube 검색 한도에 걸렸어요. 잠시 후 다시 시도해 주세요.');return}if(d.reason==='network'){msg('서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.');return}return ytPlay(i+1)}
+ yfound++;
  try{await ytLoad()}catch{msg('YouTube 플레이어를 불러오지 못했어요.');return}
+ if(act!=='yt'||yq[yi]!==k)return;
  $('#ytnow').innerHTML=`${i+1}/${yq.length} · ${esc(k.t)} — ${esc(k.a)}<br><small>찾은 영상: ${esc(d.videoTitle)} (${esc(d.channel)})</small>`;
- if(!yp)yp=new YT.Player('ytp',{width:'100%',height:'220',videoId:d.videoId,playerVars:{playsinline:1,rel:0},events:{onReady:e=>e.target.playVideo(),onStateChange:e=>{if(e.data===0)ytPlay(yi+1)},onError:()=>ytPlay(yi+1)}});else yp.loadVideoById(d.videoId)}
-$('#ytq').onclick=()=>{if(!$('#okyt').checked){msg('먼저 위의 YouTube 동의 항목에 체크해 주세요.');return}
- yq=[...document.querySelectorAll('input.sel:checked')].map(b=>({t:b.dataset.t,a:b.dataset.a}));if(!yq.length){msg('들을 곡을 "담기"로 먼저 골라 주세요.');return}
- msg('');au.pause();ear();$('#ytbox').hidden=false;ytPlay(0)};
+ if(!yp)yp=new YT.Player('ytp',{width:'100%',height:'220',videoId:d.videoId,playerVars:{playsinline:1,rel:0},events:{onReady:e=>{if(act==='yt')e.target.playVideo()},onStateChange:e=>{if(act!=='yt')return;npState(e.data===1);if(e.data===0)ytPlay(yi+1)},onError:()=>{if(act==='yt')ytPlay(yi+1)}}});else yp.loadVideoById(d.videoId)}
+$('#ytq').onclick=()=>{if(!$('#okyt').checked){msg('먼저 위의 [선택] 풀버전 재생 동의에 체크해 주세요.');return}
+ yq=[...document.querySelectorAll('input.sel:checked')].map(b=>({t:b.dataset.t,a:b.dataset.a,img:b.dataset.img,b:b.dataset.b}));if(!yq.length){msg('들을 곡을 "담기"로 먼저 골라 주세요.');return}
+ msg('');au.pause();try{sc&&sc.pause()}catch{}ear();yfound=0;$('#ytbox').hidden=false;ytPlay(0)};
 $('#ytprev').onclick=()=>ytPlay(yi-1);$('#ytnext').onclick=()=>ytPlay(yi+1);
+// ───────── Spotify 플레이어(공식 Embed). 이용자 로그인 기능 없음 ─────────
+// Spotify 목록 곡은 곡 번호를 그대로 쓰고, 예비 목록(Apple/Deezer) 곡만 서버(/sp)에서 제목·가수·길이가 맞는 곡 번호를 찾음
+let sq=[],si=0,sc=null,sready=null,sfound=0,sgen=0,snext='';
+function spLoad(){return sready||(sready=new Promise((ok,no)=>{window.onSpotifyIframeApiReady=api=>ok(api);const s=document.createElement('script');s.src='https://open.spotify.com/embed/iframe-api/v1';s.async=true;s.onerror=()=>{sready=null;no()};document.head.appendChild(s);setTimeout(()=>no(),15000)}))}
+async function spFind(k){if(/^[A-Za-z0-9]{22}$/.test(k.s||''))return{found:true,id:k.s};
+ try{const r=await fetch(`${PROXY}/sp?title=${encodeURIComponent(k.t)}&artist=${encodeURIComponent(k.a)}${k.d>0?'&dur='+k.d:''}`),d=await r.json().catch(()=>({}));if(r.status===404)return{found:false,reason:'not_configured'};return d}catch{return{found:false,reason:'network'}}}
+async function spPlay(i){const g=++sgen;if(i<0)return;if(i>=sq.length){$('#spnow').textContent=sfound?'고른 곡을 모두 들었어요.':'';if(!sfound)msg('고른 곡을 Spotify에서 찾지 못했어요.');return}
+ si=i;const k=sq[i];npSet(k,'sp');$('#spnow').textContent=`불러오는 중… ${k.t}`;const d=await spFind(k);if(g!==sgen)return;
+ if(!d.found){if(d.reason==='busy'){msg('Spotify 조회 한도에 걸렸어요. 잠시 후 다시 시도해 주세요.');return}if(d.reason==='network'){msg('서버에 연결하지 못했어요.');return}if(d.reason==='not_configured'){msg('Spotify 연결 준비가 안 됐어요.');return}return spPlay(i+1)}
+ if(!/^[A-Za-z0-9]{22}$/.test(d.id||''))return spPlay(i+1);
+ sfound++;const uri='spotify:track:'+d.id;snext='';
+ $('#spnow').innerHTML=`${sq.length>1?(i+1)+'/'+sq.length+' · ':''}<a href="https://open.spotify.com/track/${d.id}" target="_blank" rel="noopener">앱에서 전곡 ↗</a> ${esc(k.t)} — ${esc(k.a)}`;
+ if(sc){sc.loadUri(uri);sc.play();return}
+ let api;try{api=await spLoad()}catch{msg('Spotify 플레이어를 불러오지 못했어요.');return}
+ if(g!==sgen||sc){if(sc&&g===sgen){sc.loadUri(uri);sc.play()}return}
+ const el=document.createElement('div');$('#spp').innerHTML='';$('#spp').appendChild(el);
+ api.createController(el,{uri,width:'100%',height:80},c=>{if(g!==sgen||act!=='sp'){try{c.destroy()}catch{}return}sc=c;dockOpen();
+  c.addListener('ready',()=>{if(act==='sp')c.play()});c.addListener('playback_update',e=>{const x=e&&e.data;if(x&&act==='sp')npState(!x.isPaused)});
+  // 곡이 끝나면 다음 곡(같은 곡에서 두 번 넘어가지 않게). 아이폰은 사람이 누르지 않은 재생을 막아서 자동으로 안 될 수 있음
+  c.addListener('playback_update',e=>{const x=e&&e.data;if(act!=='sp'||!x||!x.duration||x.isPaused&&x.position===0)return;if(x.position>=x.duration-700&&snext!==x.playingURI){snext=x.playingURI;spPlay(si+1)}})})}
+$('#spq').onclick=()=>{if(!$('#oksp').checked){msg('먼저 위의 [선택] Spotify 플레이어 동의에 체크해 주세요.');return}
+ sq=[...document.querySelectorAll('input.sel:checked')].map(b=>({t:b.dataset.t,a:b.dataset.a,d:+b.dataset.d||0,s:b.dataset.s||'',img:b.dataset.img,b:b.dataset.b}));if(!sq.length){msg('들을 곡을 "담기"로 먼저 골라 주세요.');return}
+ msg('');au.pause();try{yp&&yp.pauseVideo&&yp.pauseVideo()}catch{}ear();sfound=0;dockOpen();spPlay(0)};
+$('#spprev').onclick=()=>spPlay(si-1);$('#spnext').onclick=()=>spPlay(si+1);
+// 플레이어는 화면 아래(추천 바 위)에 떠 있음 → 누를 때 화면이 아래로 튀지 않음
+function dockOpen(){const b=$('#spbox');b.hidden=false;b.style.bottom=(($('.bar')&&$('.bar').offsetHeight)||90)+8+'px';document.body.style.paddingBottom=(172+b.offsetHeight+8)+'px'}
+$('#spx').onclick=()=>{try{sc&&sc.pause()}catch{}sgen++;$('#spbox').hidden=true;document.body.style.paddingBottom=''};
 const day=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function streak(){const a=new Set(ld('rb.d')||[]);let n=0;while(a.has(day(new Date(Date.now()-n*864e5))))n++;let w=0;for(let i=0;i<7;i++)if(a.has(day(new Date(Date.now()-i*864e5))))w++;
+function streak(){const a=new Set(readMine('days')||[]);let n=0;while(a.has(day(new Date(Date.now()-n*864e5))))n++;let w=0;for(let i=0;i<7;i++)if(a.has(day(new Date(Date.now()-i*864e5))))w++;
  $('#streak').textContent=a.size?`연속 ${n}일 · 최근 7일 중 ${w}일 달렸어요`:'첫 기록을 남겨 보세요.'}
-$('#done').onclick=()=>{const a=new Set(ld('rb.d')||[]);a.add(day(new Date()));sv('rb.d',[...a]);streak()};
+$('#done').onclick=()=>{const a=new Set(readMine('days')||[]);a.add(day(new Date()));writeMine('days',[...a]);streak();push(true)};
 const NCP='o8sqmz7fug',PROXY='https://cadence-search.fare1451.workers.dev';let map,mk=[],ready;
 function loadMap(){return ready||(ready=new Promise((ok,no)=>{window.navermap_authFailure=()=>no();const s=document.createElement('script');s.src=`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${NCP}&submodules=geocoder`;s.onload=()=>{let n=0;const w=()=>{if(window.naver&&naver.maps&&naver.maps.Service&&naver.maps.Service.reverseGeocode)ok();else if(++n>50)no();else setTimeout(w,100)};w()};s.onerror=no;document.head.appendChild(s)}))}
 async function useAt(lat,lng){if(wid!==null)return false;try{await loadMap()}catch{ready=null;msg('지도를 불러오지 못했어요. 지도 서비스에 이 사이트 주소가 등록되지 않았을 수 있어요. 잠시 후 다시 시도해 주세요.');return false}
- here={lat,lng};routes=[];$('#mk').hidden=false;$('#kms').hidden=false;document.querySelector('#course > h2').hidden=false;document.querySelector('#course > p.hint').hidden=false;if(line){line.setMap(null);line=null}$('#clist').innerHTML='';$('#csrc').textContent='';$('#course').hidden=false;drawKm();
+ here={lat,lng};routes=[];celebI=null;elevDraw(null);$('#mk').hidden=false;$('#kms').hidden=false;document.querySelector('#course > h2').hidden=false;document.querySelector('#course > p.hint').hidden=false;if(line){line.setMap(null);line=null}$('#clist').innerHTML='';$('#csrc').textContent='';$('#course').hidden=false;drawKm();
  $('#map').hidden=false;const c=new naver.maps.LatLng(lat,lng);if(!map){map=new naver.maps.Map('map',{center:c,zoom:15});naver.maps.Event.addListener(map,'click',e=>useAt(e.coord.y,e.coord.x))}else map.setCenter(c);
  mk.forEach(m=>m.setMap(null));mk=[new naver.maps.Marker({position:c,map})];
  naver.maps.Service.reverseGeocode({coords:c,orders:'legalcode,admcode'},(st,r)=>{const g=st===200&&r.v2&&r.v2.results&&r.v2.results[0],n=g?g.region.area2.name+' '+g.region.area3.name:'선택한 위치';$('#place').textContent='📍 '+n;places(n)})}
-async function places(n){$('#plist').innerHTML='';let any=false;
- for(const kw of['공원','하천 산책로','운동장 트랙']){try{const r=await fetch(`${PROXY}?query=${encodeURIComponent(n+' '+kw)}`);
+// 러닝 장소만 남김: 네이버 검색 결과의 업종(category)이 공원·산책로·하천·숲·둘레길 등일 때만. 음식점·카페·술집·헬스장·주차장 등은 뺌
+// (검색어에 '공원'이 들어간 'BHC치킨 한강공원점' 같은 가게가 섞여 나오기 때문. '운동장' 검색은 헬스장만 나와서 뺌)
+const RUNCAT=/공원|산책로|도보코스|숲|하천|둘레길|수목원|식물원|호수|저수지|계곡|육상|트랙|체육공원|종합운동장/,NOTCAT=/음식|카페|디저트|술집|주점|베이커리|숙박|쇼핑|주차|스포츠시설|병원|부동산|학교/;
+const runPlace=it=>{const c=String(it.category||'');return RUNCAT.test(c)&&!NOTCAT.test(c)&&!/주차장/.test(it.title||'')};
+async function places(n){$('#plist').innerHTML='';let any=false;const seen=new Set();
+ for(const kw of['공원','산책로','하천']){try{const r=await fetch(`${PROXY}?query=${encodeURIComponent(n+' '+kw)}`);
   if(r.status===429||r.status===403){msg(r.status===429?'오늘 장소 검색 한도를 모두 썼어요. 내일 다시 시도해 주세요.':'장소 검색을 사용할 수 없어요.');return}
-  if(!r.ok)continue;const d=await r.json();for(const it of d.items||[]){const lat=+it.mapy/1e7,lng=+it.mapx/1e7;if(!(lat>30&&lat<45))continue;any=true;const nm=it.title.replace(/<[^>]+>/g,'');
-   mk.push(new naver.maps.Marker({position:new naver.maps.LatLng(lat,lng),map,title:nm}));
-   $('#plist').insertAdjacentHTML('beforeend',`<div class="pl"><b>${esc(nm)}</b><br>${esc(it.roadAddress||it.address||'')}</div>`)}}catch{}}
+  if(!r.ok)continue;const d=await r.json();for(const it of d.items||[]){const lat=+it.mapy/1e7,lng=+it.mapx/1e7;if(!(lat>30&&lat<45)||!runPlace(it))continue;const nm=it.title.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&');if(seen.has(nm))continue;seen.add(nm);any=true;
+   // [꺼 둠 2026-12-07] 주변 장소마다 지도 핀을 꽂으면 축소했을 때 핀이 잔뜩 보여서 뺌. 장소는 아래 목록으로만 보여 줌
+   // mk.push(new naver.maps.Marker({position:new naver.maps.LatLng(lat,lng),map,title:nm}));
+   $('#plist').insertAdjacentHTML('beforeend',`<div class="pl"><b>${esc(nm)}</b> <small>${esc(String(it.category||'').split('>').pop())}</small><br>${esc(it.roadAddress||it.address||'')}</div>`)}}catch{}}
  if(!any)msg('주변 러닝 장소를 찾지 못했어요. 다른 위치를 골라 보세요.')}
 $('#loc').onclick=()=>{msg('');if(!navigator.geolocation)return msg('이 기기에서는 현재 위치를 쓸 수 없어요. 지도에서 직접 골라 주세요.');
  navigator.geolocation.getCurrentPosition(p=>useAt(p.coords.latitude,p.coords.longitude),()=>msg('위치 권한이 없어요. "지도에서 고르기"로 직접 선택할 수 있어요.'),{maximumAge:0,timeout:10000})};
@@ -299,26 +632,81 @@ function kmOpts(){const t=Math.min(42,Math.max(1,Math.round(S.min/S.pace*10)/10)
 function drawKm(){const o=kmOpts();if(KM===null||!o.some(x=>x[0]===KM))KM=o[0][0];
  $('#kms').innerHTML=o.map(([v,l])=>`<button class="chip" data-km="${v}" aria-pressed="${v===KM}">${esc(l)}</button>`).join('');
  $('#kms').querySelectorAll('button').forEach(b=>b.onclick=()=>{KM=+b.dataset.km;drawKm()})}
-function showRoute(i){if(!map||!routes[i]||wid!==null)return;curI=i;$('#runbox').hidden=false;if(line)line.setMap(null);const c=routes[i],path=c.path.map(p=>new naver.maps.LatLng(p[0],p[1]));
+// 고도: 오르막 합계를 km당으로 나눠 평지·완만·언덕 많음. 높이는 위성 지형 자료라 참고값
+function hilly(c){if(!(c.up>=0)||!c.km)return'';const k=c.up/c.km;return k<10?'평지':k<20?'완만한 오르막':'언덕 많음'}
+function elevDraw(c){const e=$('#elev');if(!c||!Array.isArray(c.prof)||c.prof.length<2){e.hidden=true;e.innerHTML='';return}
+ const P=c.prof,W=300,H=80,X=P[P.length-1][0]||1,hs=P.map(p=>p[1]),lo=Math.min(...hs),hi=Math.max(...hs),rg=Math.max(40,hi-lo),b=lo-rg*.15,t=hi+rg*.1;
+ const x=k=>(k/X*W).toFixed(1),y=h=>(H-(h-b)/(t-b)*H).toFixed(1),ln=P.map((p,i)=>(i?'L':'M')+x(p[0])+' '+y(p[1])).join('');
+ e.innerHTML=`<div class="et"><span>⛰️ 고도 <b>${esc(hilly(c))}</b></span><span>↑ <b>${c.up}m</b> · ↓ <b>${c.down}m</b></span></div>
+ <svg viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none" role="img" aria-label="코스 고도 그래프: 최저 ${lo}m, 최고 ${hi}m, 오르막 합계 ${c.up}m"><path d="${ln}L${W} ${H}L0 ${H}Z" fill="var(--accbg)"/><path d="${ln}" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+ <text x="2" y="${H+12}" font-size="10" fill="var(--sub)">0km</text><text x="${W-2}" y="${H+12}" font-size="10" fill="var(--sub)" text-anchor="end">${X.toFixed(1)}km</text></svg>
+ <div class="et"><span>최저 ${lo}m · 최고 ${hi}m${c.laps>1?' · 1바퀴 기준':''}</span><span>참고값 · openrouteservice</span></div>`;e.hidden=false}
+// ───────── 코스 맞춤 플레이리스트: 고도(평지·오르막·내리막)와 풍경(추천 코스만)에 맞춰 곡을 구간 순서대로 ─────────
+// 풍경은 추천 코스에만 미리 정해 둠(지도에서 자동으로 알아내는 건 아직 아님). 분위기 값(에너지·밝기 등, ReccoBeats)은 대략 기준
+function scene(c){return/남산/.test(c.name)?['forest','🌳 숲길·언덕']:/청계천/.test(c.name)?['stream','💧 물길·도심']:c.area==='한강'?['river','🌊 강변·탁 트인 풍경']:['city','🏙️ 도심·고궁']}
+const TK={flat:['평지',0],up:['오르막',0],down:['내리막',4]}; // 구간 이름, 목표 BPM 보정(내리막은 발이 빨라져 +4)
+function terrSegs(r){const P=r.prof,tot=r.km||1;if(!Array.isArray(P)||P.length<2)return[{a:0,b:tot,k:'flat',h:0}];
+ const L=P[P.length-1][0]||1,h=x=>{let i=1;while(i<P.length-1&&P[i][0]<x)i++;const[a,ha]=P[i-1],[b,hb]=P[i];return b>a?ha+(hb-ha)*(x-a)/(b-a):hb},st=.25,seg=[];
+ for(let x=0;x<L-1e-6;x+=st){const y=Math.min(L,x+st),g=(h(y)-h(x))/((y-x)*1000),k=g>.025?'up':g<-.025?'down':'flat',l=seg[seg.length-1];
+  if(l&&l.k===k){l.b=y;l.h+=h(y)-h(x)}else seg.push({a:x,b:y,k,h:h(y)-h(x)})}
+ for(let i=0;i<seg.length;i++)if(seg.length>1&&seg[i].b-seg[i].a<.4){const j=i>0?i-1:i+1;seg[j].a=Math.min(seg[j].a,seg[i].a);seg[j].b=Math.max(seg[j].b,seg[i].b);seg.splice(i,1);i=-1}
+ for(let i=1;i<seg.length;i++)if(seg[i].k===seg[i-1].k){seg[i-1].b=seg[i].b;seg[i-1].h+=seg[i].h;seg.splice(i--,1)}
+ const laps=Math.max(1,Math.round(tot/L)),sc=tot/(L*laps),out=[];
+ for(let n=0;n<laps;n++)for(const g of seg)out.push({a:(g.a+n*L)*sc,b:(g.b+n*L)*sc,k:g.k,h:g.h});
+ while(out.length>10){let m=1;for(let i=1;i<out.length;i++)if(out[i].b-out[i].a<out[m].b-out[m].a)m=i;out[m-1].b=out[m].b;out.splice(m,1)}
+ return out}
+function prefer(k,sc,s){if(!(s.energy>=0))return 0;const e=s.energy,v=s.valence||0,d=s.dance||0,a=s.acoustic||0;
+ if(k==='up')return e*.5;if(k==='down')return v*.3+d*.2;
+ return sc==='river'?v*.3+(1-Math.abs(e-.65))*.2:sc==='forest'?a*.3+(1-e)*.2:sc==='stream'?v*.25+a*.15:sc==='city'?d*.3+e*.2:e*.2}
+const coursePools=new Map();let cplRun=0,cplLast=null;
+// 코스용 곡 후보: 고른 나라의 가수 묶음을 차례로 최대 4번 받아 300곡쯤 모음(한꺼번에 부르면 Spotify 한도에 걸려서 하나씩). 실패하면 이미 추천받은 곡
+async function coursePool(country){const cs=country==='any'?['kr','us','gb','jp']:Array(4).fill(country),seen=new Set(),all=[];
+ for(const c of cs){const response=await fetch(`${PROXY}/splist?country=${encodeURIComponent(c)}&part=${Math.floor(Math.random()*1000)}`).catch(()=>null);
+  if(!response || response.status===429)break;
+  const d=response.ok?await response.json().catch(()=>null):null;
+  for(const x of (d&&d.results)||[])if(x&&x.id&&x.bpm>0&&!seen.has(x.id)){seen.add(x.id);all.push({id:x.id,title:x.title,artist:x.artist,img:x.img,dur:x.dur,isrc:x.isrc,prev:'',bpm:x.bpm,energy:x.energy,valence:x.valence,dance:x.dance,acoustic:x.acoustic,src:'https://reccobeats.com',srcn:'ReccoBeats',link:'https://open.spotify.com/track/'+x.id,via:'Spotify'})}
+  if(all.length>=300)break}
+ return all}
+async function coursePl(r){const box=$('#cpl'),run=++cplRun;if(!r){box.hidden=true;return}
+ box.hidden=false;box.innerHTML='<h4>🎧 코스 맞춤 플레이리스트</h4><p class="hint" style="margin:0">구간에 맞는 곡을 고르는 중…</p>';
+ const country=S.country;
+ if(!coursePools.has(country)){
+  const request=coursePool(country).then(list=>{if(!list.length)coursePools.delete(country);return list},()=>{coursePools.delete(country);return []});
+  coursePools.set(country,request);
+ }
+ const fetched=await coursePools.get(country);
+ const cpool=fetched.length?fetched:(songsCountry===country?songs.filter(song=>song.bpm>0):[]);
+ if(run!==cplRun||country!==S.country)return;if(!cpool.length){box.innerHTML='<h4>🎧 코스 맞춤 플레이리스트</h4><p class="hint" style="margin:0">곡 목록을 불러오지 못했어요. 잠시 후 코스를 다시 눌러 주세요.</p>';return}
+ const sc=r.scene&&r.scene[0],segs=terrSegs(r),used=new Set(),art=new Map(),plan={segs:[],noBpm:[]};let total=0;
+ for(const g of segs){const[nm,off]=TK[g.k],target=targetBpm(spm(),off),len=g.b-g.a,want=Math.max(1,Math.min(14,Math.round(len*S.pace/3.6)));
+  const c=cpool.filter(s=>s.bpm>0&&!used.has(s.id)).map(s=>({s,r:scoreSong(s,target)})).filter(x=>x.r).map(x=>({...x,k:x.r.score+prefer(g.k,sc,x.s)+Math.random()*.15})).sort((a,b)=>b.k-a.k),pk=[];
+  for(const x of c){if(pk.length>=want||total>=30)break;const ar=String(x.s.artist||'').split(/\s*(?:,|&)\s*/)[0].toLowerCase();if((art.get(ar)||0)>=2)continue;art.set(ar,(art.get(ar)||0)+1);used.add(x.s.id);pk.push({song:x.s,m:x.r.m});total++}
+  plan.segs.push({name:`${g.a.toFixed(1)}–${g.b.toFixed(1)}km ${nm}`,target,picks:pk,k:g.k,h:g.h})}
+ cplLast=plan;const mins=Math.round(r.km*S.pace);
+ box.innerHTML=`<h4>🎧 코스 맞춤 플레이리스트 · ${total}곡</h4><p class="hint" style="margin:0">${r.scene?r.scene[1]+' · ':''}설정 페이스로 약 ${mins}분. 오르막은 힘 있는 곡, 내리막은 가벼운 곡${r.scene?', 평지는 풍경 분위기':''}에 맞췄어요.</p>`
+  +plan.segs.map(g=>`<div class="cs"><b>${g.k==='up'?'⬆️':g.k==='down'?'⬇️':'➡️'} ${esc(g.name)}</b> <small>목표 ${g.target} BPM${g.k!=='flat'?` · ${g.h>0?'+':''}${Math.round(g.h)}m`:''}</small>`
+   +(g.picks.length?`<ol>${g.picks.map(({song:k})=>`<li>${esc(k.title)} <small>· ${esc(k.artist)} · ${k.bpm} BPM (<a href="${esc(k.src||k.link)}" target="_blank" rel="noopener">${esc(k.est?'미리 듣기 분석 추정값':k.srcn||'출처')}</a>)</small></li>`).join('')}</ol>`:'<p class="hint" style="margin:4px 0 0">이 BPM에 맞는 곡을 찾지 못했어요.</p>')+'</div>').join('')
+  +`<div class="row"><button class="pri" id="cplgo" ${total?"":"disabled"}>▶ 이 순서로 듣기</button><button class="ghost" id="cplre">↻ 다시 고르기</button></div><p class="hint" style="margin:6px 0 0">고도는 참고값(openrouteservice), 분위기 값은 ReccoBeats 기준이라 대략적이에요.</p>`;
+ $('#cplgo').onclick=()=>{show(cplLast);tab('music');setTimeout(()=>$('#pp').click(),300)};$('#cplre').onclick=()=>coursePl(r)}
+function showRoute(i){if(!map||!routes[i]||wid!==null)return;curI=i;$('#runbox').hidden=false;elevDraw(routes[i]);coursePl(routes[i]);if(line)line.setMap(null);const c=routes[i],path=c.path.map(p=>new naver.maps.LatLng(p[0],p[1]));
  line=new naver.maps.Polyline({map,path,strokeColor:getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#4a7400',strokeWeight:5,strokeOpacity:.85});
  const la=c.path.map(p=>p[0]),ln=c.path.map(p=>p[1]);map.fitBounds(new naver.maps.LatLngBounds(new naver.maps.LatLng(Math.min(...la),Math.min(...ln)),new naver.maps.LatLng(Math.max(...la),Math.max(...ln))));
- $('#clist').querySelectorAll('.rt').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i))}
-$('#mk').onclick=async()=>{msg('');if(!here)return;if(!$('#ok').checked){msg('아래 동의 항목에 체크해야 코스를 만들 수 있어요. (위치가 코스 계산 서비스로 전송돼요)');return}
+ $('#clist').querySelectorAll('.rt').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));window.ui&&ui()}
+$('#mk').onclick=async()=>{msg('');if(!here)return;if(!$('#ok').checked){openWel();return}
  const b=$('#mk');b.disabled=true;b.textContent='코스 계산 중…';$('#clist').innerHTML='';
  try{const r=await fetch(PROXY+'/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:here.lat,lng:here.lng,km:KM})}),d=await r.json().catch(()=>({}));
   if(!r.ok){msg(r.status===503?'코스 추천 서비스가 아직 준비되지 않았어요. 잠시 후 다시 시도해 주세요.':(d.error||'코스를 만들지 못했어요.'));return}
   routes=d.candidates||[];if(!routes.length){msg('이 위치에서는 코스를 만들지 못했어요. 큰길이나 공원 쪽을 골라 보세요.');return}
-  $('#clist').innerHTML=routes.map((c,i)=>`<button class="pl rt" data-i="${i}"><b>코스 ${i+1} · ${c.km}km</b>${c.fits?'':' <small>(목표 거리와 차이가 있어요)</small>'}<br><small>설정한 페이스(${fp(S.pace)}/km)로 약 ${Math.round(c.km*S.pace)}분</small></button>`).join('');
+  $('#clist').innerHTML=routes.map((c,i)=>`<button class="pl rt" data-i="${i}"><b>코스 ${i+1} · ${c.km}km</b>${c.fits?'':' <small>(목표 거리와 차이가 있어요)</small>'}<br><small>설정한 페이스(${fp(S.pace)}/km)로 약 ${Math.round(c.km*S.pace)}분${c.up>=0?` · ⛰️ ${hilly(c)} ↑${c.up}m`:''}</small></button>`).join('');
   $('#clist').querySelectorAll('.rt').forEach(x=>x.onclick=()=>showRoute(+x.dataset.i));showRoute(0);
   $('#csrc').innerHTML='경로: <a href="https://openrouteservice.org" target="_blank" rel="noopener">openrouteservice</a> · 지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자<br>⚠️ 코스는 지도 데이터로 자동 계산한 것이라 공사·조명·횡단보도·인도 상태를 알 수 없어요. 달리기 전에 직접 확인하세요.'
  }catch{msg('코스 추천 서비스에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.')}finally{b.disabled=false;b.textContent='이 위치에서 코스 만들기'}};
 $('#pick').onclick=()=>useAt(37.5665,126.978).then(ok=>{if(ok!==false)msg('지도를 눌러 달릴 곳을 골라 주세요.')});
-draw();streak();
+draw(false);streak();
 // ───────── 탭 ─────────
 function tab(k){S.tab=k;document.querySelectorAll('[data-tab]').forEach(e=>e.classList.toggle('off',e.dataset.tab!==k));
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k));
- document.body.classList.toggle('nobar',k==='log'||k==='me');document.body.classList.toggle('nogo',k==='run');
- document.querySelector('.bar').classList.toggle('off',k==='log'||k==='me');if(k==='run'&&map)try{naver.maps.Event.trigger(map,'resize')}catch{}sv('rb.s',S);window.scrollTo(0,0)}
+ if(k==='run'&&map)try{naver.maps.Event.trigger(map,'resize')}catch{}saveEditedSettings();window.scrollTo(0,0)}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));tab(['run','music','log','me'].includes(S.tab)?S.tab:'music');
 // ───────── 귀 보호 안내 (음량은 측정·저장하지 않고 고정 문구만) ─────────
 let lastEar=0,earT=null;
@@ -327,32 +715,246 @@ $('#ear').onclick=()=>$('#ear').style.display='none';
 $('#vol').addEventListener('input',e=>{if(+e.target.value>.8)ear(true)});
 au.addEventListener('play',()=>ear());
 // ───────── 키·몸무게 (이 기기 안에만 저장) ─────────
-const prof=()=>ld('rb.p')||{};
+const prof=()=>readMine('profile')||{};
 function pshow(){const p=prof();$('#ph').value=p.h||'';$('#pw').value=p.w||'';$('#okp').checked=!!p.h||!!p.w;
  const bmi=p.h&&p.w?p.w/((p.h/100)**2):0;$('#pinfo').textContent=p.h||p.w?(bmi?`체질량지수(BMI) 참고값 ${bmi.toFixed(1)} · `:'')+'저장됨(이 기기에만).':'아직 입력하지 않았어요. 입력하지 않아도 모든 기능을 쓸 수 있어요.'}
 $('#psave').onclick=()=>{const h=+$('#ph').value,w=+$('#pw').value;if(!$('#okp').checked){msg('먼저 건강 관련 정보 동의에 체크해 주세요.');return}
- if((h&&(h<100||h>230))||(w&&(w<25||w>250))){msg('키는 100~230cm, 몸무게는 25~250kg 사이로 넣어 주세요.');return}if(!h&&!w){msg('키나 몸무게를 입력해 주세요.');return}msg('');sv('rb.p',{h:h||0,w:w||0});pshow()};
-$('#pdel').onclick=()=>{try{localStorage.removeItem('rb.p')}catch{}pshow();msg('')};pshow();
+ if((h&&(h<100||h>230))||(w&&(w<25||w>250))){msg('키는 100~230cm, 몸무게는 25~250kg 사이로 넣어 주세요.');return}if(!h&&!w){msg('키나 몸무게를 입력해 주세요.');return}msg('');writeMine('profile',{h:h||0,w:w||0});pshow()};
+$('#pdel').onclick=()=>{try{localStorage.removeItem(accountKey('profile'))}catch{}pshow();msg('')};pshow();
 // ───────── 추천 코스 ─────────
 const pathKm=p=>{let t=0;for(let i=1;i<p.length;i++)t+=hav(p[i-1][0],p[i-1][1],p[i][0],p[i][1]);return t/1000};
 const CRT={};
-$('#celeb').innerHTML=CELEB.map((c,i)=>`<button class="pl rt" data-c="${i}"><b>${esc(c.who)} 스타일 · ${esc(c.name)}</b><br><small>${esc(c.area)} ${esc(c.form)} · 목표 ${c.laps>1?c.laps+'바퀴 ':''}${c.km}km</small></button>`).join('');
+$('#celeb').innerHTML=CELEB.map((c,i)=>`<button class="pl rt" data-c="${i}"><b>${esc(c.who)} 스타일 · ${esc(c.name)}</b><br><small>${scene(c)[1]} · ${esc(c.area)} ${esc(c.form)} · 목표 ${c.laps>1?c.laps+'바퀴 ':''}${c.km}km</small></button>`).join('');
 $('#celeb').querySelectorAll('button').forEach(b=>b.onclick=()=>celebPick(+b.dataset.c,b));
-async function celebPick(i,btn){if(wid!==null){msg('달리는 중에는 코스를 바꿀 수 없어요. 먼저 종료해 주세요.');return}msg('');const c=CELEB[i];
+async function celebPick(i,btn){if(wid!==null){msg('달리는 중에는 코스를 바꿀 수 없어요. 먼저 종료해 주세요.');return}msg('');const c=CELEB[i];celebI=i;
  try{await loadMap()}catch{ready=null;msg('지도를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');return}
  const old=btn.innerHTML;btn.disabled=true;btn.innerHTML+=' · 계산 중…';let r=CRT[i];
- if(!r){let approx=false,path,km;
+ if(!r){let approx=false,path,km,turns=[],el={};
   try{const x=await fetch(PROXY+'/route/via',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({points:c.pts.map(p=>[p[1],p[2]])})}),d=await x.json().catch(()=>({}));
-   if(!x.ok||!d.path)throw 0;path=d.path;km=d.km}catch{approx=true;path=c.pts.map(p=>[p[1],p[2]]);km=Math.round(pathKm(path)*100)/100}
-  r=CRT[i]={km:Math.round(km*c.laps*100)/100,lap:km,laps:c.laps,fits:true,approx,path}}
+   if(!x.ok||!d.path)throw 0;path=d.path;km=d.km;turns=d.turns||[];el={up:d.up,down:d.down,prof:d.prof}}catch{approx=true;path=c.pts.map(p=>[p[1],p[2]]);km=Math.round(pathKm(path)*100)/100}
+  r=CRT[i]={km:Math.round(km*c.laps*100)/100,lap:km,laps:c.laps,fits:true,approx,path,turns,...(el.prof?{up:el.up*c.laps,down:el.down*c.laps,prof:el.prof}:{})}}
  btn.disabled=false;btn.innerHTML=old;
  const first=c.pts[0],cen=new naver.maps.LatLng(first[1],first[2]);$('#map').hidden=false;
  if(!map){map=new naver.maps.Map('map',{center:cen,zoom:14});naver.maps.Event.addListener(map,'click',e=>useAt(e.coord.y,e.coord.x))}
  mk.forEach(m=>m.setMap(null));mk=c.pts.slice(0,-1).map(p=>new naver.maps.Marker({position:new naver.maps.LatLng(p[1],p[2]),map,title:p[0]}));
  here=null;$('#course').hidden=true;$('#plist').innerHTML='';$('#place').textContent='⭐ '+c.who+' 스타일 · '+c.name;
- routes=[r];$('#clist').innerHTML='';$('#csrc').textContent='';
+ r.scene=scene(c);routes=[r];$('#clist').innerHTML='';$('#csrc').textContent='';$('#celebg').open=false;$('#celebs').textContent='✔ '+c.who+' 스타일 · '+c.name+' — 다른 코스 보기';
  $('#clist').innerHTML=`<button class="pl rt" data-i="0"><b>${esc(c.name)} · 경로 ${r.lap}km${c.laps>1?' × '+c.laps+'바퀴 = '+r.km+'km':''}</b> <small>(목표 ${c.km}km)</small>${r.approx?'<br><small>⚠️ 경로 서버에 연결하지 못해 경유지를 직선으로 이은 개략 경로예요. 실제 길과 다르니 코스 이탈 안내는 꺼요.</small>':''}<br><small>설정한 페이스(${fp(S.pace)}/km)로 약 ${Math.round(r.km*S.pace)}분</small></button>`;
  $('#course').hidden=false;$('#mk').hidden=true;$('#kms').hidden=true;document.querySelector('#course > h2').hidden=true;document.querySelector('#course > p.hint').hidden=true;
  showRoute(0);$('#csrc').innerHTML='경로: <a href="https://openrouteservice.org" target="_blank" rel="noopener">openrouteservice</a> · 지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자<br>⚠️ 자동 계산한 경로예요. 공사·조명·횡단보도·인도·통제 상태를 직접 확인하세요.';
  $('#map').scrollIntoView({block:'start',behavior:'smooth'})}
-</script></body></html>
+// ───────── 동의(처음 한 번) ─────────
+function CONS(){const c=ld('rb.c')||{};if(!(c.v>=2))c.base=false;return c}
+function applyCons(){const c=CONS();$('#ok').checked=!!c.base;$('#go').disabled=!c.base;$('#okrun').checked=!!c.run;$('#okyt').checked=!!c.yt;$('#oksp').checked=!!c.sp;
+ $('#cinfo').textContent=c.base?`${c.at||''} 동의함 · 길 안내 ${c.run?'동의':'미동의'} · 풀버전 재생 ${c.yt?'동의':'미동의'} · Spotify 플레이어 ${c.sp?'동의':'미동의'}`:'아직 동의하지 않았어요.'}
+const REQ=['#c0','#c1','#c4','#a2','#a3'],OPT=[['#c7','run'],['#c8','yt'],['#c9','sp']];
+const reqOk=()=>REQ.every(x=>$(x).checked);
+// 첫 화면: 로그인 안 했거나 필수 동의가 없으면 띄움(닫을 수 없음). 로그인한 뒤 '필수 동의 내용 보기'로 열면 동의 내용만 보고 선택 항목을 바꿀 수 있음
+function openWel(){
+ const c=tok?CONS():{}, signedIn=owner!=null, loading=!!tok&&!signedIn, accepted=!!c.base;
+ REQ.forEach(x=>{$(x).checked=accepted;$(x).disabled=loading||(signedIn&&accepted)});
+ OPT.forEach(([x,k])=>{$(x).checked=!!c[k]});
+ $('#loadexit').hidden=!loading;$('#gstep2').hidden=!!tok;$('#gsave').hidden=!signedIn;
+ cstat();$('#cgrp').open=signedIn;if(!$('#wel').open)$('#wel').showModal()
+}
+function gate(){if(owner==null||!CONS().base)openWel();else if($('#wel').open)$('#wel').close()}
+function saveCons(){const o={};OPT.forEach(([x,k])=>o[k]=$(x).checked);sv('rb.c',{v:2,base:true,...o,at:CONS().at||day(new Date())});applyCons()}
+const gmsg=t=>$('#gmsg').textContent=t||'';
+function cstat(){const r=REQ.filter(x=>$(x).checked).length,o=OPT.filter(([x])=>$(x).checked).length;$('#cstat').textContent=`필수 ${r}/${REQ.length} · 선택 ${o}/${OPT.length} 동의 — 항목별로 보기`;$('#cgrp').classList.toggle('ok',r===REQ.length)}
+['#c0','#c1','#c4','#a2','#a3','#c7','#c8','#c9'].forEach(x=>$(x).addEventListener('change',()=>{cstat();gmsg('')}));
+function needReq(){if(reqOk())return false;$('#cgrp').open=true;gmsg('[필수] 항목에 모두 동의해 주세요.');REQ.find(x=>!$(x).checked)&&$(REQ.find(x=>!$(x).checked)).focus();return true}
+$('#call').onclick=()=>{[...REQ,...OPT.map(x=>x[0])].forEach(x=>{if(!$(x).disabled)$(x).checked=true});gmsg('');cstat()};
+$('#gsave').onclick=()=>{if(owner==null||needReq())return;saveCons();$('#wel').close()};
+$('#wel').addEventListener('cancel',e=>{if(owner==null||!CONS().base)e.preventDefault()});$('#creopen').onclick=openWel;
+$('#callopt').onclick=()=>['#okrun','#okyt','#oksp'].forEach(x=>{if(!$(x).checked){$(x).checked=true;$(x).dispatchEvent(new Event('change'))}});
+applyCons();
+// ───────── 계정(선택): 서버에는 아이디·비밀번호 해시·설정·달린 날짜만 ─────────
+async function api(p,o={},token=tok?.t){const h={'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;let r;
+ try{r=await fetch(AUTH+p,{...o,headers:h})}catch{return{error:'계정 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'}}
+ const d=await r.json().catch(()=>null);if(r.status===401&&sameSession(token)&&p.startsWith('/me')){clearSession();return{error:'로그인이 끝났어요. 다시 로그인해 주세요.'}}
+ if(!d||typeof d!=='object'||Array.isArray(d))return{error:'계정 서버의 응답을 읽지 못했어요. 다시 시도해 주세요.'};
+ return r.ok?d:{error:d.error||'문제가 생겼어요. 잠시 후 다시 시도해 주세요.'}}
+function acShow(){gate();if(tok)$('#acwho').textContent=`👤 ${/^kakao_/.test(tok.login)?'카카오 계정':/^google_/.test(tok.login)?'Google 계정':tok.login+' 님'}으로 로그인했어요. 러닝 설정과 달린 날짜가 서버에 저장돼요.`}
+const acm=t=>{$('#acmsg').textContent=t||'';gmsg(t)};
+function setOf(settings){const{type,mode,pace,spm,min,country,genre,kmv,kmd}=settings;return{type,mode,pace,spm,min,country,genre,kmv,kmd}}
+function syncState(text,retry=false){$('#syncstate').textContent=text;$('#syncretry').hidden=!retry}
+function push(now=false){
+ if(owner==null||!sameSession(tok?.t))return;
+ editVersion++;writeMine('pending',crypto.randomUUID());
+ syncState('이 기기에 저장됨 · 동기화 대기',true);
+ clearTimeout(pushT);pushT=setTimeout(flush,now?0:1500);
+}
+async function flush(){
+ const token=tok?.t;
+ if(!sameSession(token)||!readMine('pending')||sending)return;
+ sending=true;
+ async function sendPending(){
+  while(sameSession(token)){
+   const revision=readMine('pending');
+   if(!revision){syncState('계정에 저장됨');return}
+   const settings=setOf(readMine('settings')||S), days=readMine('days')||[];
+   const result=await api('/me/data',{method:'POST',body:JSON.stringify({settings,days})},token);
+   if(!sameSession(token))return;
+   if(result.error||!Array.isArray(result.data?.days)){syncState('동기화 실패 · 이 기기에 보관 중',true);return}
+   if(readMine('pending')!==revision){
+    // Without Web Locks, another tab may have finished its newer write first.
+    if(!readMine('pending')&&JSON.stringify(settings)!==JSON.stringify(setOf(readMine('settings')||S)))
+     writeMine('pending',crypto.randomUUID());
+    continue;
+   }
+   writeMine('days',[...new Set([...(result.data?.days||[]),...(readMine('days')||[])])]);
+   writeMine('pending',null);streak();syncState('계정에 저장됨');return;
+  }
+ }
+ try{
+  if(navigator.locks)await navigator.locks.request(accountKey('sync'),sendPending);
+  else await sendPending();
+ }finally{sending=false}
+}
+async function pull(){
+ const version=editVersion,token=tok?.t,knownOwner=owner??tok?.id;
+ const prefix='rb.account.'+knownOwner+'.';
+ const before=knownOwner!=null?ld(prefix+'settings'):null, wasPending=knownOwner!=null&&ld(prefix+'pending');
+ const d=await api('/me',{},token);
+ if(!sameSession(token))return;
+ if(d.error||!Number.isSafeInteger(d.user?.id)){
+  if(owner==null){gmsg(d.error||'계정 서버 업데이트가 필요해요.');$('#loadretry').hidden=false}
+  else syncState('계정 연결을 확인해 주세요.',true);
+  return;
+ }
+ const firstLoad=owner==null;owner=d.user.id;tok.id=owner;tok.login=d.user.login;sv(sessionKey,tok);
+ const pending=readMine('pending'), x=d.data||{};
+ const cached=readMine('settings');
+ const changedElsewhere=knownOwner===owner&&JSON.stringify(setOf(before||{}))!==JSON.stringify(setOf(cached||{}));
+ Object.assign(S,cached||{});
+ if(version===editVersion&&!pending&&!wasPending&&!changedElsewhere&&x.settings)Object.assign(S,x.settings);
+ writeMine('settings',S);lastSettings={...S};
+ writeMine('days',[...new Set([...(readMine('days')||[]),...(x.days||[])])]);
+ draw(false);streak();pshow();acShow();if(firstLoad&&['run','music','log','me'].includes(S.tab))tab(S.tab);
+ if(pending)await flush();else syncState('계정에 저장됨');
+}
+$('#syncretry').onclick=()=>readMine('pending')?flush():pull();
+$('#loadretry').onclick=()=>pull();
+$('#loadexit').onclick=()=>clearSession();
+window.addEventListener('online',()=>{if(tok){if(readMine('pending'))flush();else pull()}});
+async function auth(p,extra){const login=$('#lid').value.trim().toLowerCase(),pw=$('#lpw').value;if(!login||!pw){acm('아이디와 비밀번호를 넣어 주세요.');return}
+ acm('잠시만요…');const d=await api(p,{method:'POST',body:JSON.stringify({login,pw,...extra})});if(d.error){acm(d.error);return}
+ tok={t:d.token,login:d.user.login};sv('rb.t',tok);$('#lpw').value='';acm(p==='/signup'?'가입했어요.':'');acShow();await pull()}
+$('#lin').onclick=()=>{if(needReq())return;saveCons();auth('/login')};
+$('#lup').onclick=()=>{if(needReq())return;$('#lpw').autocomplete='new-password';saveCons();auth('/signup',{agreeAge:true,agreeCollect:true,agreeAbroad:true})};
+$('#lout').onclick=async()=>{const token=tok?.t;await api('/logout',{method:'POST'},token);if(sameSession(token))clearSession()};
+$('#ldel').onclick=async()=>{const so=/^(kakao|google)_/.test(tok&&tok.login||''),warn='회원 탈퇴: 서버에 저장된 아이디·설정·기록이 바로 지워지고 되돌릴 수 없어요.';let pw='';if(so){if(!confirm(warn+' 탈퇴할까요?'))return}else{pw=prompt(warn+' 계속하려면 비밀번호를 입력해 주세요.');if(!pw)return}
+ const d=await api('/me',{method:'DELETE',body:JSON.stringify({pw})});if(d.error){acm(d.error);return}clearSession(true)};
+acShow();if(tok&&!location.hash.includes('sso='))pull();
+</script><script>
+// ───────── C안 화면 전용: 플레이어·BPM 다이얼·재생 출처 스위치·서랍. 위의 기존 기능(go·show·spPlay·ytPlay 등)을 부르기만 함 ─────────
+let act=null,npOn=false;
+const FL={kr:'🇰🇷',us:'🇺🇸',jp:'🇯🇵',gb:'🇬🇧',any:'🌐'},SRCN={pv:'미리 듣기 30초',sp:'Spotify 플레이어',yt:'YouTube 전곡',file:'내 음악 · 백그라운드 재생'};
+function npSet(k,src){if(!k)return;$('#npt').textContent=k.t||'';$('#npa').textContent=k.a||'';const im=/^https:\/\//.test(k.img||'')?k.img:'';
+ $('#npimg').hidden=!im;$('#npph').hidden=!!im;if(im)$('#npimg').src=im;$('#npb').innerHTML=+k.b>0?`<span class="bpm">${esc(k.b)} BPM</span>`:'';
+ $('#npk').textContent=SRCN[src]||'첫 곡';if(src){act=src;updateMediaSession(k)}}
+function npFirst(){const b=document.querySelector('input.sel:checked');if(b&&!npOn&&act!=='file'){npSet(b.dataset,null);$('#npk').textContent='첫 곡 · ▶를 누르면 담은 곡을 이어 들어요'}}
+function updateMediaSession(track){
+ const media=navigator.mediaSession;if(!media)return;
+ const native=isNative(), actions={
+  play:()=>{if(au.ended)cqPlay(0);else playNative()},
+  pause:()=>au.pause(),
+  previoustrack:()=>cqPlay(Math.max(0,ci-1)),
+  nexttrack:()=>cqPlay(ci+1),
+  seekto:details=>{if(Number.isFinite(au.duration)&&Number.isFinite(details.seekTime))au.currentTime=Math.max(0,Math.min(au.duration,details.seekTime))}
+ };
+ for(const [name,fn] of Object.entries(actions)){
+  let enabled=native;
+  if(name==='nexttrack')enabled=enabled&&ci+1<cq.length;
+  if(name==='previoustrack')enabled=enabled&&ci>0;
+  try{media.setActionHandler(name,enabled?fn:null)}catch{}
+ }
+ try{
+  media.metadata=native?new MediaMetadata({title:track.t,artist:track.a||'',album:'CADENCE.FM',artwork:/^https:\/\//.test(track.img||'')?[{src:track.img}]:[]}):null;
+  if(!native)media.playbackState='none';
+ }catch{}
+}
+function npState(on){npOn=on;
+ if(isNative()&&navigator.mediaSession){try{navigator.mediaSession.playbackState=on?'playing':'paused'}catch{}}
+$('#pp').textContent=on?'❚❚':'▶';$('#pp').setAttribute('aria-label',on?'일시 정지':'재생');$('#eq').classList.toggle('on',on)}
+au.addEventListener('play',()=>{if(isNative())npState(true)});au.addEventListener('pause',()=>{if(isNative())npState(!au.paused&&!au.ended)});
+function ui(){const t=main(S.type),b=targetBpm(spm(),t.off),f=Math.max(0,Math.min(1,(b-120)/70));
+ $('#dval').textContent=b;$('#darc').setAttribute('stroke-dashoffset',(572*(1-f)).toFixed(0));
+ $('#dsub').textContent=(S.mode==='pace'?`페이스 ${fp(S.pace)}/km · 약 ${spm()} spm`:`케이던스 ${spm()} spm`)+' · '+tag(S.type);
+ $('#sbar').innerHTML=P[S.type].segs.map(s=>`<div style="flex:${s.f}" class="${s===t?'on':''}"><b>${esc(s.n)}</b><small>${targetBpm(spm(),s.off)}</small></div>`).join('');
+ $('#pmode').textContent=`${P[S.type].name} · ${S.min}분 ▾`;$('#pmus').textContent=`${FL[S.country]||''} ${(COUNTRY[S.country]||COUNTRY.kr)[0]} · ${(GEN[S.genre]||GEN.energy)[0]} ▾`;
+ const s=S.src||'pv';document.querySelectorAll('#srcsw button').forEach(x=>x.setAttribute('aria-pressed',act!=='file'&&x.dataset.src===s));
+ $('#srch').textContent=act==='file'?'선택한 파일을 순서대로 재생해요. 다른 재생 출처를 누르면 전환해요.':{pv:'담은 곡의 30초 미리 듣기를 이어서 들어요. 미리 듣기가 없는 곡은 건너뛰어요.',sp:'Spotify 플레이어로 들어요. 폰·로그인 안 한 상태는 30초, 컴퓨터에서 로그인하면 전곡(Spotify 정책).',yt:'YouTube에서 가장 비슷한 영상을 찾아 전곡을 들어요. 같은 곡이 아닐 수 있어요.'}[s];
+ $('#cdl').textContent=routes[curI]?`${routes[curI].km}km 코스 준비됨 · 눌러서 달리기`:'추천 코스 · 현재 위치 · 지도에서 고르기'}
+// BPM 다이얼: 돌리면 케이던스를 직접 정하는 방식으로 바뀜(목표 BPM = 케이던스 + 구간 보정)
+(function(){const d=$('#dial');let on=false;
+ const mv=e=>{const r=d.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<30)return;let a=Math.atan2(x,-y);if(a<0)a+=2*Math.PI;
+  const want=Math.round(120+a/(2*Math.PI)*70),cur=targetBpm(spm(),main(S.type).off);if(on==='drag'&&Math.abs(want-cur)>35)return; // 12시 방향에서 끝↔처음으로 튀지 않게
+  S.mode='spm';S.spm=Math.min(200,Math.max(130,want-main(S.type).off));on='drag';draw()};
+ d.addEventListener('pointerdown',e=>{on=true;try{d.setPointerCapture(e.pointerId)}catch{}mv(e)});d.addEventListener('pointermove',e=>{if(on)mv(e)});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(x=>d.addEventListener(x,()=>on=false))})();
+// 서랍(바텀시트)
+$('#pmode').onclick=()=>$('#dset').showModal();$('#pmus').onclick=()=>$('#dmus').showModal();
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$('#'+b.dataset.close).close());
+['#dset','#dmus','#jit'].forEach(id=>$(id).addEventListener('click',e=>{const r=$(id).getBoundingClientRect();if(e.clientY&&(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right))$(id).close()}));
+$('#dmusgo').onclick=()=>{$('#dmus').close();if(!$('#ok').checked){openWel();return}go()};
+$('#cdraw').onclick=()=>tab('run');
+// 처음 쓸 때 동의(재생 출처). 체크박스를 켜고 change 를 보내서 기존 동의 저장 흐름을 그대로 씀
+let jitThen=null;
+const JIT={run:['달리기 길 안내 (선택)','달리는 동안 내 위치를 계속 읽어 지도에 표시하고 길·거리 안내를 받아요. 위치는 이 기기에서만 쓰고, "어디쯤인지" 안내할 때 동네 이름을 찾으려고 네이버 지도에만 보내요. 서버로 보내거나 저장하지 않아요.','동의하고 달리기 시작','#okrun']};
+function jit(k,then){if(JIT[k]){const[h,t,b]=JIT[k];$('#jith').textContent=h;$('#jitp').textContent=t;$('#jitok').textContent=b;$('#jitok').dataset.k=k;jitThen=then;$('#jit').showModal();return}
+ $('#jitok').textContent='동의하고 재생';const sp=k==='sp';$('#jith').textContent=sp?'Spotify 플레이어 사용 (선택)':'YouTube 전곡 재생 (선택)';
+ $('#jitp').textContent=sp?'Spotify 플레이어를 불러와요. 이 기기의 브라우저가 Spotify(스웨덴·미국)에 직접 연결해요. 동의하지 않아도 미리 듣기는 쓸 수 있어요.':'YouTube(Google) 플레이어를 불러오고, 곡 제목·가수가 영상 검색을 위해 CADENCE 서버를 거쳐 YouTube로 전송돼요. 동의하지 않아도 미리 듣기는 쓸 수 있어요.';
+ $('#jitok').dataset.k=k;jitThen=then;$('#jit').showModal()}
+$('#jitok').onclick=()=>{const k=$('#jitok').dataset.k,c=$(k==='sp'?'#oksp':k==='run'?'#okrun':'#okyt');c.checked=true;c.dispatchEvent(new Event('change'));$('#jit').close();const f=jitThen;jitThen=null;f&&f()};
+// 재생 출처 스위치 · 큰 재생 버튼 · 이전/다음
+function setSrc(s){
+ if(s===(S.src||'pv')&&(!act||act===s))return;
+ const wasPlaying=npOn;
+ playbackRequest++;
+ pauseAll();
+ if(act==='sp')$('#spx').click();
+ if(act==='yt')$('#ytbox').hidden=true;
+ if(isNative()){
+  clearQueue();
+  au.removeAttribute('src');
+  au.load();
+ }
+ act=null;updateMediaSession({});
+ S.src=s;saveEditedSettings();ui();
+ if(wasPlaying)start(s);
+}
+document.querySelectorAll('#srcsw button').forEach(b=>b.onclick=()=>{const s=b.dataset.src;if(s==='sp'&&!$('#oksp').checked)return jit('sp',()=>setSrc('sp'));if(s==='yt'&&!$('#okyt').checked)return jit('yt',()=>setSrc('yt'));setSrc(s)});
+function pauseAll(){try{au.pause()}catch{}try{sc&&sc.pause()}catch{}try{yp&&yp.pauseVideo&&yp.pauseVideo()}catch{}npState(false)}
+function resume(){try{if(isNative()&&au.src){if(au.ended)cqPlay(0);else playNative();return true}if(act==='sp'&&sc){sc.resume();return true}if(act==='yt'&&yp&&yp.playVideo){yp.playVideo();return true}}catch{}return false}
+function start(s){playbackRequest++;if(s==='sp'&&!$('#oksp').checked)return jit('sp',()=>start('sp'));if(s==='yt'&&!$('#okyt').checked)return jit('yt',()=>start('yt'));
+ pauseAll();if(s!=='sp'&&!$('#spbox').hidden)$('#spx').click();$('#ytbox').hidden=s!=='yt';act=s;$({pv:'#chain',sp:'#spq',yt:'#ytq'}[s]).click()}
+$('#pp').onclick=()=>{if(act==='file'){if(au.paused)resume();else au.pause();return}const s=S.src||'pv';
+ if(!document.querySelector('input.sel:checked')){msg(songs.length?'들을 곡을 "담기"로 골라 주세요.':'먼저 "곡 추천 받기"를 눌러 주세요.');return}
+ if(act===s&&npOn){pauseAll();return}if(act===s&&resume())return;start(s)};
+function step(d){if(isNative()&&cq.length)cqPlay(Math.max(0,ci+d));else if(act==='sp'&&sq.length)spPlay(Math.max(0,si+d));else if(act==='yt'&&yq.length)ytPlay(Math.max(0,yi+d));else $('#pp').click()}
+$('#npprev').onclick=()=>step(-1);$('#npnext').onclick=()=>step(1);
+// 달리기: 진행 링 · 종료는 1초 길게 눌러야(실수로 끝나지 않게)
+function ringUp(){const c=routes[curI];if(!c)return;const f=Math.min(1,rd/1000/c.km);$('#rring').setAttribute('stroke-dashoffset',(628*(1-f)).toFixed(0));$('#rkm').textContent=(rd/1000).toFixed(2);$('#rof').textContent=`km / ${c.km}`}
+(function(){const b=$('#runstop');let t,held=false;
+ b.onclick=e=>{if(held){held=false;return}if(e.detail===0){runStop(false);return}msg('잘못 눌러 끝나지 않게, 종료 버튼을 1초 길게 눌러 주세요.')};
+ b.addEventListener('pointerdown',()=>{b.classList.add('on');t=setTimeout(()=>{held=true;b.classList.remove('on');runStop(false)},1000)});
+ ['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,()=>{b.classList.remove('on');clearTimeout(t)}))})();
+$('#runstart').onclick=()=>{if(!$('#okrun').checked)return jit('run',runStart);runStart()};
+// ───────── 카카오·구글 로그인: 이 사이트 → 로그인 서버(/oauth/…/start) → 카카오·구글 → 로그인 서버 → 이 사이트/#sso=토큰 ─────────
+function sso(p){if(needReq())return;saveCons();gmsg('잠시만요…');location.href=`${AUTH}/oauth/${p}/start?ret=${encodeURIComponent(location.origin)}&agree=1`}
+$('#ssok').onclick=()=>sso('kakao');$('#ssog').onclick=()=>sso('google');
+fetch(AUTH+'/health').then(r=>r.json()).then(h=>{[['#ssok',h.kakao],['#ssog',h.google]].forEach(([id,ok])=>{if(!ok){$(id).disabled=true;$(id).querySelector('span').textContent+=' (준비 중)'}})}).catch(()=>{});
+(function(){const h=new URLSearchParams(location.hash.slice(1));if(!h.has('sso')&&!h.has('sso_err')&&!h.has('sso_need'))return;history.replaceState(null,'',location.pathname+location.search);tab('me');
+ if(h.get('sso')&&/^[0-9a-f]{64}$/.test(h.get('sso'))){tok={t:h.get('sso')};owner=null;sv(sessionKey,tok);pull();return}
+ if(h.get('sso_need')){acm('처음 오셨네요. [필수] 항목에 동의한 뒤 다시 '+(h.get('sso_need')==='google'?'Google':'카카오')+'로 시작하기를 눌러 주세요.');return}
+ acm(h.get('sso_err')||'')})();
+// 화면 테마: auto(기기 설정)·light·dark. 지도 경로 색은 다음에 그릴 때 새 색을 씀
+function thApply(){const t=ld('rb.th')||'auto',l=t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.dataset.theme=l?'light':'dark';
+ document.querySelector('meta[name=theme-color]').content=l?'#F5F6FA':'#0E0F1A';$('#thb').textContent=l?'☀️':'🌙';document.querySelectorAll('#thseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t))}
+document.querySelectorAll('#thseg button').forEach(b=>b.onclick=()=>{sv('rb.th',b.dataset.th);thApply()});
+$('#thb').onclick=()=>{sv('rb.th',document.documentElement.dataset.theme==='light'?'dark':'light');thApply()};
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',thApply);thApply();
+gate();npState(false);ui();
+</script>
+</body></html>

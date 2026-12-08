@@ -1,0 +1,15 @@
+# cadence-search Worker 배포 설정. 이 폴더에서 `npx wrangler deploy` 만 하면 같은 설정으로 다시 올라감
+# 비밀키(Secret)는 여기에 쓰지 말 것 → `npx wrangler secret put 이름` 으로만 넣기
+name = "cadence-search"
+main = "cadence-search.js"
+account_id = "0ec68be3a22c1c316b751670660aee60" # 운영자 Cloudflare 계정. 초대받은 작업자가 자기 계정이 아닌 이 계정에 배포하도록 고정
+compatibility_date = "2026-12-01"
+
+[vars]
+EXTRA_ORIGIN = "https://cadence-fm.pages.dev"
+
+# 곡 → BPM 조회 결과를 오래 기억하는 저장소(개인정보 없음: 곡 제목·가수를 줄인 키와 BPM 결과만). 로그인용 cadence-db 와 일부러 분리
+[[d1_databases]]
+binding = "CACHE_DB"
+database_name = "cadence-cache"
+database_id = "61c48682-bcbe-4529-960b-2b0fdcfb99f0"
